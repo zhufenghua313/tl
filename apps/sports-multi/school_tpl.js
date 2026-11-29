@@ -136,7 +136,7 @@ async function davEnsureMonth(env) {
   return { err: null, dir: year + "/" + month, auth };
 }
 __name(davEnsureMonth, "davEnsureMonth");
-var COOKIE_OF = { station: "station_auth", platform: "platform_auth", sports: "sports_auth" };
+var COOKIE_OF = { station: "station_auth2", platform: "platform_auth2", sports: "sports_auth2" };
 var DOOR_NAME = { station: "\u5DE5\u5177\u7AD9\u540E\u53F0", platform: "\u7A0B\u5E8F\u5236\u4F5C\u5E73\u53F0", sports: "\u8FD0\u52A8\u4F1A\u7BA1\u7406\u5458" };
 function doorOfPath(p) {
   if (p.indexOf("station-admin") >= 0) return "station";
@@ -171,27 +171,27 @@ function forgotPage(msg, door) {
   return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>\u6B22\u4E50\u5DE5\u5177\u7AD9 \xB7 \u627E\u56DE\u5BC6\u7801</title><style>
-:root{--deep:#14213D;--gold:#D9A521;--goldL:#E8BC4F;}
+:root{--deep:#1B4A7A;--gold:#C9A227;--goldL:#E8BC4F;}
 *{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:"Microsoft YaHei",sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;
-background:linear-gradient(160deg,#14213D 0%,#1B2A4A 55%,#2A4370 100%);}
-.box{background:rgba(255,255,255,.06);border:1px solid rgba(217,165,33,.35);border-radius:16px;
-padding:38px 34px;width:min(92vw,380px);backdrop-filter:blur(8px);text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.4);}
-h1{color:#fff;font-size:21px;margin-bottom:6px;}
+background:linear-gradient(160deg,#12395F 0%,#1B4A7A 55%,#2A5A8F 100%);}
+.box{background:#fff;border:1px solid #d7dfea;border-radius:16px;
+padding:38px 34px;width:min(92vw,380px);text-align:center;box-shadow:0 18px 50px rgba(9,30,66,.35);}
+h1{color:#1B4A7A;font-size:21px;margin-bottom:6px;}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--goldL);margin-right:8px;animation:br 2s infinite;}
 @keyframes br{50%{opacity:.25;}}
-p{color:rgba(255,255,255,.55);font-size:13px;margin-bottom:20px;line-height:1.7;}
-input{width:100%;padding:13px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.2);
-background:rgba(255,255,255,.08);color:#fff;font-size:15px;margin-bottom:14px;outline:none;text-align:center;}
+p{color:#5F7188;font-size:13px;margin-bottom:20px;line-height:1.7;}
+input{width:100%;padding:13px 16px;border-radius:10px;border:1.5px solid #d7dfea;
+background:#fff;color:#1B4A7A;font-size:15px;margin-bottom:14px;outline:none;text-align:center;}
 button{width:100%;padding:13px;border:none;border-radius:10px;font-size:15px;font-weight:bold;cursor:pointer;
 background:linear-gradient(135deg,var(--gold),var(--goldL));color:#14213D;}
 .msg{font-size:13.5px;margin-bottom:14px;border-radius:8px;padding:10px;}
 .msg.ok{color:#7FE0A8;background:rgba(46,125,79,.15);}
 .msg.err{color:#E88;background:rgba(176,58,46,.15);}
-a{color:var(--goldL);font-size:12.5px;text-decoration:none;display:inline-block;margin-top:16px;opacity:.8;}
+a{color:#1B4A7A;font-size:12.5px;text-decoration:none;display:inline-block;margin-top:16px;}
 </style></head><body><a href="/share/admin.html" style="position:fixed;top:12px;right:14px;font-size:14px;color:rgba(255,255,255,.55);text-decoration:none;border:1px solid rgba(255,255,255,.2);padding:7px 14px;border-radius:99px;background:rgba(255,255,255,.07)">\u2699\uFE0F \u540E\u53F0\u7BA1\u7406</a><div class="box">
 <h1><span class="dot"></span>\u627E\u56DE\u5BC6\u7801</h1>
-<p>\u8F93\u5165\u60A8\u6CE8\u518C\u7684\u90AE\u7BB1<br>\u8FD9\u6B21\u91CD\u7F6E\u7684\u662F <b style="color:#E8BC4F">${DOOR_NAME[door]}</b> \u7684\u8FDB\u5165\u5BC6\u7801</p>
+<p>\u8F93\u5165\u60A8\u6CE8\u518C\u7684\u90AE\u7BB1<br>\u8FD9\u6B21\u91CD\u7F6E\u7684\u662F <b style="color:#1B4A7A">${DOOR_NAME[door]}</b> \u7684\u8FDB\u5165\u5BC6\u7801</p>
 ${msg ? `<div class="msg ${msg.ok ? "ok" : "err"}">${msg.text}</div>` : ""}
 <form method="POST" action="/soft/__auth/forgot">
 <input type="hidden" name="door" value="${door}">
@@ -207,27 +207,27 @@ function resetPage(token, msg, door) {
   return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>\u6B22\u4E50\u5DE5\u5177\u7AD9 \xB7 \u8BBE\u7F6E\u65B0\u5BC6\u7801</title><style>
-:root{--deep:#14213D;--gold:#D9A521;--goldL:#E8BC4F;}
+:root{--deep:#1B4A7A;--gold:#C9A227;--goldL:#E8BC4F;}
 *{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:"Microsoft YaHei",sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;
-background:linear-gradient(160deg,#14213D 0%,#1B2A4A 55%,#2A4370 100%);}
-.box{background:rgba(255,255,255,.06);border:1px solid rgba(217,165,33,.35);border-radius:16px;
-padding:38px 34px;width:min(92vw,380px);backdrop-filter:blur(8px);text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.4);}
-h1{color:#fff;font-size:21px;margin-bottom:6px;}
+background:linear-gradient(160deg,#12395F 0%,#1B4A7A 55%,#2A5A8F 100%);}
+.box{background:#fff;border:1px solid #d7dfea;border-radius:16px;
+padding:38px 34px;width:min(92vw,380px);text-align:center;box-shadow:0 18px 50px rgba(9,30,66,.35);}
+h1{color:#1B4A7A;font-size:21px;margin-bottom:6px;}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--goldL);margin-right:8px;animation:br 2s infinite;}
 @keyframes br{50%{opacity:.25;}}
-p{color:rgba(255,255,255,.55);font-size:13px;margin-bottom:20px;}
-input{width:100%;padding:13px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.2);
-background:rgba(255,255,255,.08);color:#fff;font-size:15px;margin-bottom:14px;outline:none;text-align:center;}
+p{color:#5F7188;font-size:13px;margin-bottom:20px;}
+input{width:100%;padding:13px 16px;border-radius:10px;border:1.5px solid #d7dfea;
+background:#fff;color:#1B4A7A;font-size:15px;margin-bottom:14px;outline:none;text-align:center;}
 button{width:100%;padding:13px;border:none;border-radius:10px;font-size:15px;font-weight:bold;cursor:pointer;
 background:linear-gradient(135deg,var(--gold),var(--goldL));color:#14213D;}
 .msg{font-size:13.5px;margin-bottom:14px;border-radius:8px;padding:10px;}
 .msg.ok{color:#7FE0A8;background:rgba(46,125,79,.15);}
 .msg.err{color:#E88;background:rgba(176,58,46,.15);}
-a{color:var(--goldL);font-size:12.5px;text-decoration:none;display:inline-block;margin-top:16px;opacity:.8;}
+a{color:#1B4A7A;font-size:12.5px;text-decoration:none;display:inline-block;margin-top:16px;}
 </style></head><body><a href="/share/admin.html" style="position:fixed;top:12px;right:14px;font-size:14px;color:rgba(255,255,255,.55);text-decoration:none;border:1px solid rgba(255,255,255,.2);padding:7px 14px;border-radius:99px;background:rgba(255,255,255,.07)">\u2699\uFE0F \u540E\u53F0\u7BA1\u7406</a><div class="box">
 <h1><span class="dot"></span>\u8BBE\u7F6E\u65B0\u5BC6\u7801</h1>
-<p>\u6765\u81EA\u90AE\u4EF6\u7684\u91CD\u7F6E\u94FE\u63A5 \xB7 15\u5206\u949F\u5185\u6709\u6548<br>\u8FD9\u628A\u65B0\u94A5\u5319\u5F00\u7684\u662F <b style="color:#E8BC4F">${DOOR_NAME[door]}</b> \u7684\u95E8</p>
+<p>\u6765\u81EA\u90AE\u4EF6\u7684\u91CD\u7F6E\u94FE\u63A5 \xB7 15\u5206\u949F\u5185\u6709\u6548<br>\u8FD9\u628A\u65B0\u94A5\u5319\u5F00\u7684\u662F <b style="color:#1B4A7A">${DOOR_NAME[door]}</b> \u7684\u95E8</p>
 ${msg ? `<div class="msg ${msg.ok ? "ok" : "err"}">${msg.text}</div>` : ""}
 <form method="POST" action="/soft/__auth/reset">
 <input type="hidden" name="token" value="${token.replace(/"/g, "&quot;")}">
@@ -251,29 +251,30 @@ function loginPage(next, wrong, wrongMsg) {
   return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>${title}</title><link rel="icon" href="${favURI}"><style>
-:root{--deep:#14213D;--gold:#D9A521;--goldL:#E8BC4F;}
+:root{--deep:#1B4A7A;--gold:#C9A227;--goldL:#E8BC4F;}
 *{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:"Microsoft YaHei",sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;
-background:linear-gradient(160deg,#14213D 0%,#1B2A4A 55%,#2A4370 100%);}
-.box{background:rgba(255,255,255,.06);border:1px solid rgba(217,165,33,.35);border-radius:16px;
-padding:38px 34px;width:min(92vw,380px);backdrop-filter:blur(8px);text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.4);}
-h1{color:#fff;font-size:22px;margin-bottom:6px;}
+background:linear-gradient(160deg,#12395F 0%,#1B4A7A 55%,#2A5A8F 100%);}
+.box{background:#fff;border:1px solid #d7dfea;border-radius:16px;
+padding:38px 34px;width:min(92vw,380px);text-align:center;box-shadow:0 18px 50px rgba(9,30,66,.35);}
+h1{color:#1B4A7A;font-size:22px;margin-bottom:6px;}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--goldL);margin-right:8px;
 animation:br 2s infinite;}
 @keyframes br{50%{opacity:.25;}}
-p{color:rgba(255,255,255,.55);font-size:13.5px;margin-bottom:24px;}
-input{width:100%;padding:13px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.2);
-background:rgba(255,255,255,.08);color:#fff;font-size:15px;margin-bottom:14px;outline:none;text-align:center;letter-spacing:1px;}
-input:focus{border-color:var(--gold);}
+p{color:#5F7188;font-size:13.5px;margin-bottom:24px;}
+input{width:100%;padding:13px 16px;border-radius:10px;border:1.5px solid #d7dfea;
+background:#fff;color:#1B4A7A;font-size:15px;margin-bottom:14px;outline:none;text-align:center;letter-spacing:1px;}
+input:focus{border-color:#1B4A7A;}
 button{width:100%;padding:13px;border:none;border-radius:10px;cursor:pointer;font-size:15px;font-weight:bold;
-background:linear-gradient(135deg,var(--gold),var(--goldL));color:#14213D;}
-.err{color:#E88;margin-bottom:12px;font-size:13.5px;}
-a{color:var(--goldL);font-size:12.5px;text-decoration:none;display:inline-block;margin-top:18px;opacity:.8;}
+background:#1B4A7A;color:#fff;}
+button:hover{background:#153a61;}
+.err{color:#c0392b;margin-bottom:12px;font-size:13.5px;}
+a{color:#1B4A7A;font-size:12.5px;text-decoration:none;display:inline-block;margin-top:18px;}
 .tabs{display:flex;gap:6px;margin-bottom:16px;}
-.tab{flex:1;padding:10px 4px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:rgba(255,255,255,.6);font-size:13px;cursor:pointer;font-family:inherit;font-weight:600;}
-.tab.on{background:linear-gradient(135deg,var(--gold),var(--goldL));color:var(--deep);border-color:var(--gold);}
+.tab{flex:1;padding:10px 4px;border-radius:10px;border:1px solid #d7dfea;background:#fff;color:#5F7188;font-size:13px;cursor:pointer;font-family:inherit;font-weight:600;}
+.tab.on{background:linear-gradient(135deg,var(--gold),var(--goldL));color:#14213D;border-color:var(--gold);}
 form.pane{display:none;}form.pane.on{display:block;}
-.hint{color:rgba(255,255,255,.4);font-size:12px;margin-top:6px;line-height:1.6;}
+.hint{color:#8A97A8;font-size:12px;margin-top:6px;line-height:1.6;}
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314213D'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23E8BC4F'%3E${icon}%3C/text%3E%3C/svg%3E">
 </style></head><body>${isStation ? '<a href="/apps/station-admin/index.html" style="position:fixed;top:12px;right:14px;font-size:14px;color:rgba(255,255,255,.55);text-decoration:none;border:1px solid rgba(255,255,255,.2);padding:7px 14px;border-radius:99px;background:rgba(255,255,255,.07)">\u{1F6E0} \u540E\u53F0\u7BA1\u7406</a>' : ""}<div class="box">
 <h1><span class="dot"></span>${title}</h1>
@@ -283,9 +284,9 @@ ${isStation || isPlatform ? `
 <form method="POST" action="/soft/__auth" id="huanleForm" onsubmit="try{var c=document.getElementById('rpChk'),i=document.getElementById('huanlePw'),K='${isStation ? "rp-station" : "rp-platform"}';if(c&&c.checked){localStorage.setItem(K,i.value)}else{localStorage.removeItem(K)}}catch(e){}return true;">
 <div style="position:relative">
 <input type="password" name="${pwName}" placeholder="\u8FDB\u5165\u5BC6\u7801" autocomplete="section-${isStation ? "station" : "platform"} new-password" data-form-id="${isStation ? "station-admin" : "platform"}" id="huanlePw" autofocus required style="padding-right:56px;text-align:left">
-<button type="button" id="eyeBtn" tabindex="-1" onclick="var e=document.getElementById('huanlePw');e.type=e.type==='password'?'text':'password';this.textContent=e.type==='password'?'\u{1F441}':'\u{1F648}';e.focus()" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:18px;padding:4px 2px;color:rgba(255,255,255,.55);line-height:1">\u{1F441}</button>
+<button type="button" id="eyeBtn" tabindex="-1" onclick="var e=document.getElementById('huanlePw');e.type=e.type==='password'?'text':'password';this.textContent=e.type==='password'?'\u{1F441}':'\u{1F648}';e.focus()" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:18px;padding:4px 2px;color:#8A97A8;line-height:1">\u{1F441}</button>
 </div>
-<label style="display:flex;align-items:flex-start;justify-content:flex-start;gap:8px;color:rgba(255,255,255,.55);font-size:12.5px;margin-bottom:10px;cursor:pointer;text-align:left"><input type="checkbox" id="rpChk" style="width:15px;height:15px;margin:1px 0 0;flex-shrink:0;cursor:pointer"> \u8BB0\u4F4F\u5BC6\u7801\uFF08\u672C\u673A\xB7\u4E0B\u6B21\u81EA\u52A8\u586B\u597D\uFF09</label>
+<label style="display:flex;align-items:flex-start;justify-content:flex-start;gap:8px;color:#5F7188;font-size:12.5px;margin-bottom:10px;cursor:pointer;text-align:left"><input type="checkbox" id="rpChk" style="width:15px;height:15px;margin:1px 0 0;flex-shrink:0;cursor:pointer"> \u8BB0\u4F4F\u5BC6\u7801\uFF08\u672C\u673A\xB7\u4E0B\u6B21\u81EA\u52A8\u586B\u597D\uFF09</label>
 <input type="hidden" name="next" value="${nextVal}">
 <button type="submit">\u8FDB \u5165</button></form>
 <div style="margin-top:8px"><a href="/soft/__auth/forgot?door=${isStation ? "station" : "platform"}" style="font-size:12.5px">\u5FD8\u8BB0\u5BC6\u7801\uFF1F\u7528\u90AE\u7BB1\u91CD\u7F6E</a></div>
@@ -312,7 +313,7 @@ ${isStation || isPlatform ? `
 <form method="POST" action="/soft/__auth" class="pane on" id="p-class">
 <input type="text" name="username" placeholder="\u7528\u6237\u540D\uFF08\u5982 11=\u4E00\u5E74\u7EA7\u4E00\u73ED\uFF09" autocomplete="section-sports username" style="margin-bottom:8px" id="clsUser">
 <input type="password" name="pw_user" placeholder="\u8D26\u53F7\u5BC6\u7801" autocomplete="section-sports new-password" id="clsPw">
-<label style="display:flex;align-items:center;justify-content:center;gap:6px;color:rgba(255,255,255,.55);font-size:12px;margin:6px 0 10px;cursor:pointer"><input type="checkbox" id="rpCls" style="width:14px;height:14px;margin:0;flex-shrink:0;cursor:pointer"> \u8BB0\u4F4F\u8D26\u53F7\u5BC6\u7801\uFF08\u672C\u673A\uFF09</label>
+<label style="display:flex;align-items:center;justify-content:center;gap:6px;color:#5F7188;font-size:12px;margin:6px 0 10px;cursor:pointer"><input type="checkbox" id="rpCls" style="width:14px;height:14px;margin:0;flex-shrink:0;cursor:pointer"> \u8BB0\u4F4F\u8D26\u53F7\u5BC6\u7801\uFF08\u672C\u673A\uFF09</label>
 <input type="hidden" name="rt" value="class">
 <input type="hidden" name="next" value="${nextVal}">
 <button type="submit">\u8FDB \u5165</button>
@@ -321,7 +322,7 @@ ${isStation || isPlatform ? `
 <form method="POST" action="/soft/__auth" class="pane" id="p-scorer">
 <input type="text" name="username" placeholder="\u7528\u6237\u540D\uFF08\u5982 luquyuan1\uFF09" autocomplete="section-sports username" style="margin-bottom:8px" id="scrUser">
 <input type="password" name="pw_user" placeholder="\u8D26\u53F7\u5BC6\u7801" autocomplete="section-sports new-password" id="scrPw">
-<label style="display:flex;align-items:center;justify-content:center;gap:6px;color:rgba(255,255,255,.55);font-size:12px;margin:6px 0 10px;cursor:pointer"><input type="checkbox" id="rpScr" style="width:14px;height:14px;margin:0;flex-shrink:0;cursor:pointer"> \u8BB0\u4F4F\u8D26\u53F7\u5BC6\u7801\uFF08\u672C\u673A\uFF09</label>
+<label style="display:flex;align-items:center;justify-content:center;gap:6px;color:#5F7188;font-size:12px;margin:6px 0 10px;cursor:pointer"><input type="checkbox" id="rpScr" style="width:14px;height:14px;margin:0;flex-shrink:0;cursor:pointer"> \u8BB0\u4F4F\u8D26\u53F7\u5BC6\u7801\uFF08\u672C\u673A\uFF09</label>
 <input type="hidden" name="rt" value="scorer">
 <input type="hidden" name="next" value="${nextVal}">
 <button type="submit" style="background:linear-gradient(135deg,#4A6DA7,#5B7EC4);color:#fff">\u8FDB \u5165</button>
@@ -330,14 +331,14 @@ ${isStation || isPlatform ? `
 <form method="POST" action="/soft/__auth" class="pane" id="p-admin">
 <input type="text" name="username" placeholder="\u7BA1\u7406\u8D26\u53F7\uFF08\u603B\u7BA1\u7406\u5458\u7559\u7A7A\uFF09" autocomplete="off" style="margin-bottom:8px">
 <input type="password" name="${pwName}" placeholder="\u5BC6\u7801 / \u8FDB\u5165\u5BC6\u7801" autocomplete="section-sports new-password" id="admPw">
-<label style="display:flex;align-items:center;justify-content:center;gap:6px;color:rgba(255,255,255,.55);font-size:12px;margin:6px 0 10px;cursor:pointer"><input type="checkbox" id="rpAdm" style="width:14px;height:14px;margin:0;flex-shrink:0;cursor:pointer"> \u8BB0\u4F4F\u5BC6\u7801\uFF08\u672C\u673A\xB7\u8FD0\u52A8\u4F1A\u7BA1\u7406\u5458\u4E13\u7528\uFF09</label>
+<label style="display:flex;align-items:center;justify-content:center;gap:6px;color:#5F7188;font-size:12px;margin:6px 0 10px;cursor:pointer"><input type="checkbox" id="rpAdm" style="width:14px;height:14px;margin:0;flex-shrink:0;cursor:pointer"> \u8BB0\u4F4F\u5BC6\u7801\uFF08\u672C\u673A\xB7\u8FD0\u52A8\u4F1A\u7BA1\u7406\u5458\u4E13\u7528\uFF09</label>
 <input type="hidden" name="rt" value="admin">
 <input type="hidden" name="next" value="${nextVal}">
 <button type="submit">\u8FDB \u5165</button>
 <div class="hint">\u603B\u7BA1\u7406\u5458\uFF1A\u53EA\u586B\u8FDB\u5165\u5BC6\u7801\uFF08\u5FD8\u8BB0\u53EF\u7528\u90AE\u7BB1\u91CD\u7F6E\uFF09<br>\u7A0B\u5E8F\u7BA1\u7406\u5458\uFF1A\u586B\u8D26\u53F7+\u5BC6\u7801\uFF08\u5FD8\u8BB0\u5BC6\u7801\u8BF7\u8054\u7CFB\u603B\u7BA1\u7406\u5458\u91CD\u7F6E\uFF09</div>
 <div style="margin-top:8px"><a href="/soft/__auth/forgot?door=sports" style="font-size:12px;margin-top:0">\u603B\u7BA1\u7406\u5458\u5FD8\u8BB0\u5BC6\u7801\uFF1F\u7528\u90AE\u7BB1\u91CD\u7F6E</a></div>
 </form>
-<a href="/sports/">\u2190 \u8FD4\u56DE\u8FD0\u52A8\u4F1A\u7BA1\u7406\u7CFB\u7EDF\u9996\u9875</a>
+<a href="/">\u2190 \u8FD4\u56DE\u6B22\u4E50\u5DE5\u5177\u7AD9</a>
 </div>
 <script>
 function sw(t){
@@ -1337,11 +1338,11 @@ async function fetchInner(request, env) {
       const tok = q2.get("tok") || "";
       if (!tok || !await TVKV.get("share_reset_" + tok)) return new Response("<!DOCTYPE html><meta charset=utf-8><body style='font-family:sans-serif;text-align:center;padding:60px;color:#5B6577'>\u94FE\u63A5\u65E0\u6548\u6216\u5DF2\u8FC7\u671F</body>", { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } });
       return new Response(`<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>\u91CD\u7F6E\u5171\u4EAB\u7AD9\u540E\u53F0\u5BC6\u7801</title><style>
-body{font-family:"Microsoft YaHei",sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#14213D,#2A4370);}
-.box{background:rgba(255,255,255,.06);border:1px solid rgba(217,165,33,.35);border-radius:16px;padding:36px 30px;width:min(92vw,400px);text-align:center;}
-h1{color:#fff;font-size:19px;margin-bottom:16px;}p{color:rgba(255,255,255,.55);font-size:13px;margin-bottom:14px;}
-input{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-size:15px;margin-bottom:12px;outline:none;text-align:center;}
-button{width:100%;padding:12px;border:none;border-radius:10px;cursor:pointer;font-size:15px;font-weight:bold;background:linear-gradient(135deg,#D9A521,#E8BC4F);color:#14213D;}
+body{font-family:"Microsoft YaHei",sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#12395F,#2A5A8F);}
+.box{background:#fff;border:1px solid #d7dfea;border-radius:16px;padding:36px 30px;width:min(92vw,400px);text-align:center;box-shadow:0 18px 50px rgba(9,30,66,.35);}
+h1{color:#1B4A7A;font-size:19px;margin-bottom:16px;}p{color:#5F7188;font-size:13px;margin-bottom:14px;}
+input{width:100%;padding:12px;border-radius:10px;border:1.5px solid #d7dfea;background:#fff;color:#1B4A7A;font-size:15px;margin-bottom:12px;outline:none;text-align:center;}
+button{width:100%;padding:12px;border:none;border-radius:10px;cursor:pointer;font-size:15px;font-weight:bold;background:#1B4A7A;color:#fff;}
 </style></head><body><a href="/share/admin.html" style="position:fixed;top:12px;right:14px;font-size:14px;color:rgba(255,255,255,.55);text-decoration:none;border:1px solid rgba(255,255,255,.2);padding:7px 14px;border-radius:99px;background:rgba(255,255,255,.07)">\u2699\uFE0F \u540E\u53F0\u7BA1\u7406</a><div class="box"><h1>\u{1F511} \u91CD\u7F6E\u5171\u4EAB\u7AD9\u540E\u53F0\u5BC6\u7801</h1>
 <form method="POST" action="/share/__admin/reset?tok=${tok}">
 <input type="password" name="new" placeholder="\u65B0\u5BC6\u7801\uFF08\u81F3\u5C116\u4F4D\uFF09" minlength="6" required>
@@ -1812,23 +1813,23 @@ button{width:100%;padding:12px;border:none;border-radius:10px;cursor:pointer;fon
         return { file: file === "*" ? "*" : file };
       }
       __name(okShareToken, "okShareToken");
-      const pageCSS = `:root{--deep:#14213D;--gold:#D9A521;--goldL:#E8BC4F;}
+      const pageCSS = `:root{--deep:#1B4A7A;--gold:#C9A227;--goldL:#E8BC4F;}
 *{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:"Microsoft YaHei",sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#14213D 0%,#1B2A4A 55%,#2A4370 100%);}
-.box{background:rgba(255,255,255,.06);border:1px solid rgba(217,165,33,.35);border-radius:16px;padding:36px 30px;width:min(94vw,460px);box-shadow:0 18px 50px rgba(0,0,0,.4);backdrop-filter:blur(8px);}
-h1{color:#fff;font-size:30px;margin-bottom:10px;text-align:center;}
-p{color:rgba(255,255,255,.7);font-size:17px;margin-bottom:18px;text-align:center;line-height:1.9;}
-input{width:100%;padding:15px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-size:19px;margin-bottom:14px;outline:none;text-align:center;letter-spacing:1px;}
+.box{background:#fff;border:1px solid #d7dfea;border-radius:16px;padding:36px 30px;width:min(94vw,460px);box-shadow:0 18px 50px rgba(9,30,66,.35);}
+h1{color:#1B4A7A;font-size:30px;margin-bottom:10px;text-align:center;}
+p{color:#5F7188;font-size:17px;margin-bottom:18px;text-align:center;line-height:1.9;}
+input{width:100%;padding:15px 16px;border-radius:10px;border:1.5px solid #d7dfea;background:#fff;color:#1B4A7A;font-size:19px;margin-bottom:14px;outline:none;text-align:center;letter-spacing:1px;}
 input:focus{border-color:var(--gold);}
-button{width:100%;padding:15px;border:none;border-radius:10px;cursor:pointer;font-size:18px;font-weight:bold;background:linear-gradient(135deg,var(--gold),var(--goldL));color:#14213D;}
+button{width:100%;padding:15px;border:none;border-radius:10px;cursor:pointer;font-size:18px;font-weight:bold;background:#1B4A7A;color:#fff;}
 .err{color:#E88;margin-bottom:12px;font-size:16.5px;text-align:center;}
 .file{display:flex;align-items:center;flex-wrap:wrap;row-gap:8px;gap:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:14px 16px;margin-bottom:10px;}/*v6.9e:\u5141\u8BB8\u6362\u884C*/
 .file .fi{width:34px;height:34px;flex:0 0 34px;font-size:24px;line-height:1;overflow:hidden;display:flex;align-items:center;justify-content:center;}/*v6.9c:\u56FE\u6807\u52A0\u786C\u5C3A\u5BF8\u7262\u7B3C\u2014\u2014MuMu\u7684WebView\u5B57\u4F53\u628Aemoji\u6491\u7206\u5BFC\u81F4\u6324\u538B\u6587\u4EF6\u540D*/
 input[type=checkbox]{width:19px;height:19px;padding:0;margin:0 4px 0 0;flex-shrink:0;text-align:left;accent-color:#E8BC4F;}/*v6.9d:\u590D\u9009\u6846\u514D\u75AB\u5168\u5BBDinput\u6837\u5F0F\u2014\u2014\u771F\u51F6\u662F\u5B83355px\u5BBD\u5403\u6389\u6574\u884C*/
 .file .fn{flex:1 1 120px;min-width:0;overflow:hidden;}.file a,.file button{white-space:nowrap;flex-shrink:0;width:auto;}/*v6.9f:\u884C\u5185\u5C0F\u6309\u94AE\u514D\u75AB\u5168\u5C40button{width:100%}\u2014\u2014\u540C\u590D\u9009\u6846\u75C5\u6839*/
-.file .fn b{color:#fff;font-size:18px;display:block;word-break:break-all;}
-.file .fn span{color:rgba(255,255,255,.6);font-size:15px;}
-.file a{flex-shrink:0;display:inline-block;padding:11px 20px;border-radius:9px;background:linear-gradient(135deg,var(--gold),var(--goldL));color:#14213D;font-weight:700;font-size:16.5px;text-decoration:none;}
+.file .fn b{color:#1B4A7A;font-size:18px;display:block;word-break:break-all;}
+.file .fn span{color:#8A97A8;font-size:15px;}
+.file a{flex-shrink:0;display:inline-block;padding:11px 20px;border-radius:9px;background:#1B4A7A;color:#fff;font-weight:700;font-size:16.5px;text-decoration:none;}
 .note{color:rgba(255,255,255,.55);font-size:15px;margin-top:16px;text-align:center;line-height:1.8;}`;
       if (pathname === "/share/up") {
         const upPage = /* @__PURE__ */ __name((msg, err) => `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>\u6587\u4EF6\u5206\u4EAB\u7AD9 \xB7 \u5206\u4EAB\u6587\u4EF6</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316233b'/%3E%3Cpath d='M13 21a4 4 0 0 1 4-4h10.5l4.5 5.5H47a4 4 0 0 1 4 4V43a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4z' fill='%23E8BC4F'/%3E%3Cpath d='M13 27h38' stroke='%2316233b' stroke-width='1.6' opacity='.35'/%3E%3C/svg%3E"/><style>${pageCSS}</style></head><body><div class="box" style="width:min(94vw,440px)">
@@ -2440,14 +2441,14 @@ function dlBatch(all){var q=[].slice.call(document.querySelectorAll('.dlChk'));v
     if (pathname === "/tool/__auth/token-mail") {
       const tokenMailPage = /* @__PURE__ */ __name((info) => `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>\u627E\u56DE GitHub \u4EE4\u724C</title><style>
-:root{--deep:#14213D;--gold:#D9A521;--goldL:#E8BC4F;}
+:root{--deep:#1B4A7A;--gold:#C9A227;--goldL:#E8BC4F;}
 *{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:"Microsoft YaHei",sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#14213D 0%,#1B2A4A 55%,#2A4370 100%);}
-.box{background:rgba(255,255,255,.06);border:1px solid rgba(217,165,33,.35);border-radius:16px;padding:36px 32px;width:min(92vw,400px);text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.4);}
+.box{background:#fff;border:1px solid #d7dfea;border-radius:16px;padding:36px 32px;width:min(92vw,400px);text-align:center;box-shadow:0 18px 50px rgba(9,30,66,.35);}
 h1{color:#fff;font-size:19px;margin-bottom:8px;}p{color:rgba(255,255,255,.6);font-size:13px;margin-bottom:18px;line-height:1.7;}
 input{width:100%;padding:12px 15px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-size:14px;margin-bottom:12px;outline:none;text-align:center;}
 input:focus{border-color:var(--gold);}
-button{width:100%;padding:15px;border:none;border-radius:10px;cursor:pointer;font-size:18px;font-weight:bold;background:linear-gradient(135deg,var(--gold),var(--goldL));color:#14213D;}
+button{width:100%;padding:15px;border:none;border-radius:10px;cursor:pointer;font-size:18px;font-weight:bold;background:#1B4A7A;color:#fff;}
 .ok{color:#7ED8A0;margin-bottom:12px;font-size:14px;}.err{color:#E88;margin-bottom:12px;font-size:13.5px;}
 a{color:var(--goldL);font-size:12.5px;text-decoration:none;display:inline-block;margin-top:14px;}
 </style></head><body><a href="/share/admin.html" style="position:fixed;top:12px;right:14px;font-size:14px;color:rgba(255,255,255,.55);text-decoration:none;border:1px solid rgba(255,255,255,.2);padding:7px 14px;border-radius:99px;background:rgba(255,255,255,.07)">\u2699\uFE0F \u540E\u53F0\u7BA1\u7406</a><div class="box">
@@ -2550,7 +2551,7 @@ ${info && !info.ok ? '<div class="err">' + info.text + "</div>" : ""}
     if (pathname === "/soft/__auth/logout" && request.method === "POST") {
       const ck = "Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax";
       const hh = new Headers({ "Content-Type": "application/json; charset=utf-8" });
-      for (const n of ["station_auth", "platform_auth", "sports_auth"]) hh.append("Set-Cookie", n + "=; " + ck);
+      for (const n of ["station_auth", "platform_auth", "sports_auth", "station_auth2", "platform_auth2", "sports_auth2"]) hh.append("Set-Cookie", n + "=; " + ck);
       return new Response(JSON.stringify({ ok: true }), { status: 200, headers: hh });
     }
     if (pathname === "/soft/__auth" && request.method === "POST") {
@@ -2574,7 +2575,7 @@ ${info && !info.ok ? '<div class="err">' + info.text + "</div>" : ""}
         const cN = COOKIE_OF[door2];
         const nIsSportsModule = next.startsWith("/apps/sports/") && next !== "/apps/sports/home.html" || next.startsWith("/soft/sports/");
         const dest1 = nIsSportsModule ? "/apps/sports/home.html" : next.startsWith("/soft/") || next.startsWith("/apps/") ? next : "/apps/sports/home.html";
-        return new Response('<!DOCTYPE html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><body style="background:#14213D"><p style="color:#E8BC4F;font-family:sans-serif;text-align:center;padding:40vh 0 0">\u6B63\u5728\u8FDB\u5165\u2026</p><script>document.cookie="' + cN + "=" + tok1 + '; Path=/; Secure; Max-Age=2592000; SameSite=Lax";location.replace("' + dest1 + '");<\/script>', {
+        return new Response('<!DOCTYPE html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><body style="background:#14213D"><p style="color:#E8BC4F;font-family:sans-serif;text-align:center;padding:40vh 0 0">\u6B63\u5728\u8FDB\u5165\u2026</p><script>document.cookie="' + cN + "=" + tok1 + '; Path=/; Secure; Max-Age=90; SameSite=Lax";location.replace("' + dest1 + '");<\/script>', {
           status: 200,
           headers: { "Content-Type": "text/html; charset=utf-8", "Set-Cookie": cN + "=" + tok1 + "; Path=/; HttpOnly; Secure; SameSite=Lax" }
         });
@@ -2597,9 +2598,9 @@ ${info && !info.ok ? '<div class="err">' + info.text + "</div>" : ""}
           const tok = await hmacHex(await getPwHash(env, "sports"), "user:" + username + ":" + a.role);
           const nIsSportsMod2 = next.startsWith("/apps/sports/") && next !== "/apps/sports/home.html" || next.startsWith("/soft/sports/");
           const dest2 = nIsSportsMod2 ? "/apps/sports/home.html" : next.startsWith("/soft/") || next.startsWith("/apps/") ? next : "/apps/sports/home.html";
-          return new Response('<!DOCTYPE html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><body style="background:#14213D"><p style="color:#E8BC4F;font-family:sans-serif;text-align:center;padding:40vh 0 0">\u6B63\u5728\u8FDB\u5165\u2026</p><script>document.cookie="sports_auth=' + tok + '; Path=/; Secure; Max-Age=2592000; SameSite=Lax";location.replace("' + dest2 + '");<\/script>', {
+          return new Response('<!DOCTYPE html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><body style="background:#14213D"><p style="color:#E8BC4F;font-family:sans-serif;text-align:center;padding:40vh 0 0">\u6B63\u5728\u8FDB\u5165\u2026</p><script>document.cookie="sports_auth2=' + tok + '; Path=/; Secure; Max-Age=90; SameSite=Lax";location.replace("' + dest2 + '");<\/script>', {
             status: 200,
-            headers: { "Content-Type": "text/html; charset=utf-8", "Set-Cookie": "sports_auth=" + tok + "; Path=/; HttpOnly; Secure; SameSite=Lax" }
+            headers: { "Content-Type": "text/html; charset=utf-8", "Set-Cookie": "sports_auth2=" + tok + "; Path=/; Secure; SameSite=Lax; Max-Age=90" }
           });
         }
         return new Response(loginPage(next, true), { status: 401, headers: { "Content-Type": "text/html; charset=utf-8" } });
@@ -2733,9 +2734,42 @@ window.addEventListener("pagehide", function(){
     fetch("/soft/__auth/logout", {method:"POST", keepalive:true}).catch(function(){});
   }
 });
+/* v2 续命钟：页面开着每 30 秒给三票各续 90 秒命；页面一关钟停，票最多 90 秒后自然作废 */
+(function(){
+  var ks = ["sports_auth2", "station_auth2", "platform_auth2"];
+  var t = function(){
+    ks.forEach(function(k){
+      var mm = document.cookie.match(new RegExp(k + "=([0-9a-f]{64})"));
+      if (mm) document.cookie = k + "=" + mm[1] + "; Path=/; Secure; max-age=90";
+    });
+  };
+  t();
+  setInterval(t, 30000);
+})();
 <\/script>`;
             const idx = html.toLowerCase().lastIndexOf("</body>");
             if (idx >= 0) html = html.slice(0, idx) + guard + "\n" + html.slice(idx);
+            return new Response(html, { status: 200, headers });
+          }
+          /* v2 多页工作流（sports/platform）只装续命钟不装关门——跳页竞态安全，关页面 90 秒自然过期 */
+          if (/^\/apps\/(sports|platform)\/.*\.html?$/.test(pathname)) {
+            let html = await resp.text();
+            const keeper = `
+<script>
+(function(){
+  var ks = ["sports_auth2", "station_auth2", "platform_auth2"];
+  var t = function(){
+    ks.forEach(function(k){
+      var mm = document.cookie.match(new RegExp(k + "=([0-9a-f]{64})"));
+      if (mm) document.cookie = k + "=" + mm[1] + "; Path=/; Secure; max-age=90";
+    });
+  };
+  t();
+  setInterval(t, 30000);
+})();
+<\/script>`;
+            const idx = html.toLowerCase().lastIndexOf("</body>");
+            if (idx >= 0) html = html.slice(0, idx) + keeper + "\n" + html.slice(idx);
             return new Response(html, { status: 200, headers });
           }
           if (pathname === "/index.html") {
