@@ -35,7 +35,7 @@
   td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle;}
   .btn-line{white-space:nowrap;flex-shrink:0;}
   .pw-chip{display:inline-block;background:var(--goldbg);border:1px solid rgba(217,165,33,.4);color:#A87D14;border-radius:7px;padding:3px 11px;font-weight:700;font-size:14.5px;cursor:pointer;}
-  .login-mask{position:fixed;inset:0;background:linear-gradient(160deg,#14213D 0%,#1B2A4A 55%,#2A4370 100%);display:none;align-items:center;justify-content:center;z-index:99;animation:fadeIn .25s .6s both;}
+  .login-mask{position:fixed;inset:0;background:rgba(9,30,66,.35);display:none;align-items:center;justify-content:center;z-index:99;animation:fadeIn .25s .6s both;}
   .login-box{background:rgba(255,255,255,.06);border:1px solid rgba(217,165,33,.35);border-radius:16px;padding:36px 30px;width:min(92vw,400px);text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.4);}
   .login-box h1{color:#fff;font-size:24px;margin-bottom:6px;}
   .login-box p{color:rgba(255,255,255,.6);font-size:15px;margin-bottom:18px;line-height:1.7;}
@@ -93,7 +93,7 @@
 </head>
 <body>
 <!-- v4.54 JS生死屏显：无JS时显示（JS活着秒删）——手机无标题栏也能判断 -->
-<div id="jsProbe" style="padding:14px;background:#14213D;color:#E8BC4F;font-size:15px;text-align:center">正在启动…（若长时间停留在此，说明页面脚本未运行）</div>
+<div id="jsProbe" style="padding:14px;background:#fff;color:#5F7188;border:1px solid #d7dfea;font-size:15px;text-align:center">正在启动…（若长时间停留在此，说明页面脚本未运行）</div>
 <script>var __p=document.getElementById("jsProbe");if(__p)__p.remove();</script>
 <div class="login-mask" id="loginMask">
   <div class="login-box">
@@ -303,7 +303,7 @@ function toastCopy(txt){
   try{document.execCommand("copy");toast("已复制："+txt)}catch(e){toast(txt)}
   ta.remove();
 }
-function toast(s){var t=document.getElementById("toast");if(!t){t=document.createElement("div");t.id="toast";t.style.cssText="position:fixed;top:18px;left:50%;transform:translateX(-50%);background:#14213D;color:#E8BC4F;padding:9px 18px;border-radius:99px;font-size:13px;z-index:999;opacity:0;transition:.3s;";document.body.appendChild(t)}t.textContent=s;t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(function(){t.style.opacity=0},1800)}
+function toast(s){var t=document.getElementById("toast");if(!t){t=document.createElement("div");t.id="toast";t.style.cssText="position:fixed;top:18px;left:50%;transform:translateX(-50%);background:#fff;color:#5F7188;border:1px solid #d7dfea;padding:9px 18px;border-radius:99px;box-shadow:0 2px 10px rgba(9,30,66,.12);font-size:13px;z-index:999;opacity:0;transition:.3s;";document.body.appendChild(t)}t.textContent=s;t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(function(){t.style.opacity=0},1800)}
 
 /* =====【60天寿命引擎】有效期渲染+修改（v4.45配套） ===== */
 function expChip(fid){
