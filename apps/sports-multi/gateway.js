@@ -22,7 +22,7 @@ async function myTok(env) {
   return sha256Hex(ph + "-gw-session");
 }
 async function isAuthed(request, env) {
-  const c = (request.headers.get("Cookie") || "").match(/gw_auth=([0-9a-f]{64})/);
+  const c = (request.headers.get("Cookie") || "").match(/gw_auth2=([0-9a-f]{64})/);
   if (!c) return false;
   return c[1] === await myTok(env);
 }
@@ -90,7 +90,7 @@ dialog::backdrop{background:rgba(10,16,30,.55)}
 <nav><div class="nav-in"><div class="brand"><span class="ic">🏆</span><div><b>运动会总管理</b><span>多校版 · 调度中枢</span></div></div></div></nav>
 <div class="login-box"><div class="card" style="text-align:center">
 <span class="ic">🏆</span><h1>总管理登录</h1><p class="sub" style="margin:6px 0 14px">输入总管理密码进入调度中枢</p>
-<input type="password" id="pw" placeholder="总管理密码" autofocus style="text-align:center">
+<input type="password" id="pw" placeholder="总管理密码（轻点一下开始输入）" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" style="text-align:center">
 <button class="p" id="go" style="width:100%;margin-top:12px">登 录</button>
 <div class="msg" id="msg"></div>
 <div style="display:flex;justify-content:space-between;margin-top:14px;font-size:13px">
@@ -204,7 +204,9 @@ api("update",body).then(function(r){d.close();if(r.ok)load();else alert(r.msg||"
 function dl(slug){var c=prompt("删除将同时删除该学校的程序与数据库！\\n输入学校拼音「"+slug+"」确认：");
 if(c!==slug)return;
 api("del",{slug:slug,confirm:c}).then(function(d){if(d.ok)load();else alert(d.msg||"失败")})}
-</script></body></html>`;
+</script>
+<script>/* v2 续命钟：页面开着每 30 秒给通行证续 90 秒命；页面一关钟停，最多 90 秒后自动作废 */
+(function(){var m=document.cookie.match(/gw_auth2=([0-9a-f]{64})/);if(!m)return;var t=function(){var mm=document.cookie.match(/gw_auth2=([0-9a-f]{64})/);if(mm)document.cookie="gw_auth2="+mm[1]+"; Path=/; Secure; max-age=90"};t();setInterval(t,30000)})();</script></body></html>`;
 }
 
 function html(body, status) {
@@ -300,6 +302,8 @@ nav{background:var(--deep);color:#fff}
 .brand .ic{font-size:22px}
 .brand small{font-size:12px;opacity:.72;font-weight:400}
 .btn-adm{background:rgba(255,255,255,.08);color:rgba(255,255,255,.92);border:1.5px solid rgba(255,255,255,.5);border-radius:9px;font-size:13px;padding:6px 13px;cursor:pointer;text-decoration:none;font-weight:600;white-space:nowrap}
+.btn-home{background:transparent;color:rgba(255,255,255,.92);border:1.5px solid rgba(255,255,255,.5);border-radius:9px;font-size:13px;padding:6px 13px;text-decoration:none;font-weight:600;white-space:nowrap}
+.btn-home:hover{background:rgba(255,255,255,.15)}
 .wrap{max-width:960px;margin:0 auto;padding:24px 16px 30px}
 .hero{text-align:center;margin-bottom:22px}
 .hero h1{font-size:25px;color:var(--deep)}
@@ -330,7 +334,7 @@ nav{background:var(--deep);color:#fff}
   return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>运动会管理系统 · 多校版</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314233b'/%3E%3Ctext x='32' y='44' font-size='32' text-anchor='middle'%3E🏃%3C/text%3E%3C/svg%3E"><style>${css}</style></head><body>
 <nav><div class="nav-in">
   <div class="brand"><span class="ic">🏃</span><div>运动会管理系统 <small>多校版</small></div></div>
-  <a class="btn-adm" href="/sports/admin">⚙️ 后台管理</a>
+  <a class="btn-home" href="/">← 返回工具站</a>  <a class="btn-adm" href="/sports/admin">⚙️ 后台管理</a>
 </div></nav>
 <div class="wrap">
   <div class="hero">
@@ -360,7 +364,7 @@ nav{background:var(--deep);color:#fff}
     </div>
   </div>
 </div>
-<div class="foot">← <a href="/">返回欢乐工具站</a> ｜ 运动会管理系统 · 欢乐出品</div>
+<div class="foot">← <a href="/">返回欢乐工具站</a></div>
 <script>
 var schSel=document.getElementById("sch");
 function esc(x){return String(x).replace(/</g,"&lt;")}
@@ -406,7 +410,7 @@ var worker_default = {
         const ph = await env.GW_KV.get("pw_hash_gw");
         if (!ph || !pwd || await sha256Hex(pwd) !== ph) return j({ ok: false, msg: "密码不对" }, 401);
         const tok = await sha256Hex(ph + "-gw-session");
-        return j({ ok: true }, 200, "gw_auth=" + tok + "; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=604800");
+        return j({ ok: true }, 200, "gw_auth2=" + tok + "; Path=/; Secure; SameSite=Lax; Max-Age=90");
       }
 if (ep === "set-gw-pw" && request.method === "POST") {
         const { np } = await request.json().catch(() => ({}));
@@ -461,7 +465,7 @@ if (ep === "reset" && request.method === "POST") {
         return doCreate(env, body);
       }
       if (!await isAuthed(request, env)) return j({ ok: false, msg: "未登录" }, 401);
-      if (ep === "logout") return j({ ok: true }, 200, "gw_auth=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0");
+      if (ep === "logout") return j({ ok: true }, 200, "gw_auth2=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0");
                               if (ep === "set-reg-code" && request.method === "POST") {
         const { code } = await request.json().catch(() => ({}));
         if (!code || String(code).length < 4) return j({ ok: false, msg: "注册口令至少 4 位" });
@@ -478,7 +482,7 @@ if (ep === "reset" && request.method === "POST") {
         if (!ph || !oldPw || await sha256Hex(oldPw) !== ph) return j({ ok: false, msg: "原密码不对" });
         if (!newPw || newPw.length < 6) return j({ ok: false, msg: "新密码至少 6 位" });
         await env.GW_KV.put("pw_hash_gw", await sha256Hex(newPw));
-        return j({ ok: true }, 200, "gw_auth=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0");
+        return j({ ok: true }, 200, "gw_auth2=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0");
       }
             if (ep === "create" && request.method === "POST") return doCreate(env, await request.json().catch(() => ({})));
       if (ep === "reset-pwd" && request.method === "POST") {
