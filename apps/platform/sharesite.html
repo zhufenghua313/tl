@@ -145,7 +145,7 @@ export default {
     /* ===== 前台样式（坑⑦：正文17px/标题30px） ===== */
     const pageCSS = \`:root{--deep:#14213D;--gold:#D9A521;--goldL:#E8BC4F;}
 *{box-sizing:border-box;margin:0;padding:0;}
-body{font-family:"Microsoft YaHei",sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#14213D 0%,#1B2A4A 55%,#2A4370 100%);}
+body{font-family:"Microsoft YaHei",sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f0f2f5;}
 .box{background:rgba(255,255,255,.06);border:1px solid rgba(217,165,33,.35);border-radius:16px;padding:36px 30px;width:min(94vw,460px);box-shadow:0 18px 50px rgba(0,0,0,.4);backdrop-filter:blur(8px);}
 h1{color:#fff;font-size:30px;margin-bottom:10px;text-align:center;}
 p{color:rgba(255,255,255,.7);font-size:17px;margin-bottom:18px;text-align:center;line-height:1.9;}
@@ -406,7 +406,7 @@ button{width:100%;padding:15px;border:none;border-radius:10px;cursor:pointer;fon
 
     if (p === "/admin.html") {
       /* 独立后台页——登录框+管理界面（此处输出引导页；完整后台见教程） */
-      return new Response(\`<!DOCTYPE html><meta charset=utf-8><body style='font-family:sans-serif;text-align:center;padding:60px;background:#14213D;color:#fff'><h2>📁 ${esc(T)} · 后台</h2><p>后台管理界面请参考教程笔记部署完整版（登录/记住密码/邮箱重置/文件管理/码管理）</p></body>\`, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+      return new Response(\`<!DOCTYPE html><meta charset=utf-8><body style='font-family:sans-serif;text-align:center;padding:60px;background:#f0f2f5;color:#1B4A7A'><h2>📁 ${esc(T)} · 后台</h2><p>后台管理界面请参考教程笔记部署完整版（登录/记住密码/邮箱重置/文件管理/码管理）</p></body>\`, { headers: { "Content-Type": "text/html; charset=utf-8" } });
     }
 
     /* 管理API骨架（完整版见教程：文件列表/上传/改名/删除/码CRUD/登录/改密） */
@@ -527,7 +527,7 @@ button{width:100%;padding:15px;border:none;border-radius:10px;cursor:pointer;fon
       '.btn{border:none;border-radius:10px;padding:12px 22px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}' +
       '.btn.deep{background:linear-gradient(135deg,var(--deep),var(--deep2));color:#fff}' +
       '.btn.gold{background:linear-gradient(135deg,var(--gold),var(--goldL));color:#14213D}' +
-      'textarea.code{width:100%;min-height:320px;font-family:Consolas,monospace;font-size:12px;background:#14213D;color:#D7E4FF;border-radius:12px;padding:14px;border:none;resize:vertical;white-space:pre}' +
+      'textarea.code{width:100%;min-height:320px;font-family:Consolas,monospace;font-size:12px;background:#F4F7FB;color:#1B4A7A;border:1px solid #d7dfea;border-radius:12px;padding:14px;border:none;resize:vertical;white-space:pre}' +
       '.okmsg{color:var(--ok);font-size:14.5px;margin:10px 0}';
     document.head.appendChild(css);
 
