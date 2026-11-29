@@ -185,9 +185,9 @@ button{width:100%;padding:15px;border:none;border-radius:10px;cursor:pointer;fon
     const frontPage = (err) => \`<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>${esc(T)}</title><style>\${pageCSS}</style></head><body><div class="box">
 <h1>📁 ${esc(T)}</h1><p>输入提取码可以下载文件，<br>输入删除码可以删除文件。</p>
 \${err ? '<div class="err">' + err + '</div>' : ''}
-<form method="POST" action="/"><input type="password" name="pw" placeholder="请在这里输入" autofocus required><button type="submit">提 交</button></form>
+<form method="POST" action="/"><input type="password" name="pw" placeholder="请在这里输入" autocomplete="new-password" autofocus required><button type="submit">提 交</button></form><script>/* 防浏览器自动填旧码：进场清空 */(function(){var i=document.querySelector('input[name=pw]');if(i){var c=function(){i.value=''};setTimeout(c,50);setTimeout(c,300);addEventListener('load',function(){setTimeout(c,150)})}})();</script>
 <p style="margin-top:14px;font-size:16px">码（提取/删除）请联系文件分享人获取</p>
-<div style="margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.12)">
+<div style="margin-top:18px;padding-top:16px;border-top:1px solid #d7dfea">
 <a href="/up" style="display:block;text-align:center;padding:12px;border-radius:11px;background:linear-gradient(135deg,#2E7D4F,#4E9E77);color:#fff;text-decoration:none;font-weight:700;font-size:18px">📤 我要分享文件</a>
 <p style="font-size:15px;margin-top:8px;margin-bottom:0">上传文件并自己设置提取码和删除码</p>
 </div>
