@@ -137,7 +137,7 @@
       </select>
       <select id="newFile" style="flex:1.2;min-width:160px;padding:10px 12px;font-size:14px;border:1px solid var(--line);border-radius:9px;background:#fff;"></select>
       <input id="newPw" placeholder="提取码（1-30位）" style="flex:1;min-width:130px;padding:10px 12px;font-size:14px;border:1px solid var(--line);border-radius:9px;">
-      <button type="button" onclick="var b=document.getElementById('advBox');var t=this;b.style.display=b.style.display==='none'?'inline-flex':'none';t.textContent=b.style.display==='none'?'⚙️ 高级 ▸':'⚙️ 高级 ▾';t.style.background=b.style.display==='none'?'var(--goldL)':'#8a6d1f'" style="flex:0 0 auto;min-width:86px;padding:10px 14px;font-size:14px;font-weight:600;border:none;border-radius:9px;background:var(--goldL);color:#fff;cursor:pointer;font-family:inherit">⚙️ 高级 ▸</button>
+      <button type="button" onclick="var b=document.getElementById('advBox');var t=this;b.style.display=b.style.display==='none'?'inline-flex':'none';t.textContent=b.style.display==='none'?'⚙️ 高级 ▸':'⚙️ 高级 ▾';t.style.color=b.style.display==='none'?'#14213D':'#fff';t.style.background=b.style.display==='none'?'var(--goldL)':'#8a6d1f'" style="flex:0 0 auto;min-width:86px;padding:10px 14px;font-size:14px;font-weight:600;border:none;border-radius:9px;background:var(--goldL);color:#14213D;cursor:pointer;font-family:inherit">⚙️ 高级 ▸</button>
       <span id="advBox" style="display:none;gap:8px;align-items:center;flex-wrap:wrap">
       <select id="newHours" onchange="document.getElementById('newDays').style.display=this.value==='custom'?'block':'none'" style="flex:0.8;min-width:110px;padding:10px 12px;font-size:14px;border:1px solid var(--line);border-radius:9px;background:#fff;">
         <option value="-1" selected>跟随文件有效期（推荐）</option>
@@ -161,7 +161,7 @@
       <div style="font-size:44px;line-height:1;margin-bottom:10px">📄</div>
       <div style="font-size:20px;font-weight:800;color:var(--deep)">文件列表</div>
       <div style="font-size:13.5px;color:var(--sub);margin-top:5px">查看全部文件、改各文件参数（提取码 / 删除码 / 有效期 / 改名 / 删除）</div>
-      <div style="display:inline-block;margin-top:14px;padding:8px 24px;background:var(--goldL);color:#fff;font-weight:700;border-radius:10px;font-size:15px">点此打开 →</div>
+      <div style="display:inline-block;margin-top:14px;padding:8px 24px;background:var(--goldL);color:#14213D;font-weight:700;border-radius:10px;font-size:15px">点此打开 →</div>
     </a>
   </div>
 
@@ -169,7 +169,7 @@
   <div class="card">
     <h2>📋 上传须知修改</h2>
     <p class="desc">修改 /share/up 分享页里"📌 上传须知"的标题及内容——用户上传前看到的说明。</p>
-    <a href="/apps/share/notice.html" id="linkNotice" style="display:block;padding:10px 30px;background:var(--goldL);color:#fff;font-weight:700;border-radius:10px;font-size:15.5px;text-decoration:none;text-align:center;margin:8px 0">点这里去修改 →</a>
+    <a href="/apps/share/notice.html" id="linkNotice" style="display:block;padding:10px 30px;background:var(--goldL);color:#14213D;font-weight:700;border-radius:10px;font-size:15.5px;text-decoration:none;text-align:center;margin:8px 0">点这里去修改 →</a>
     <p class="desc" style="font-size:12.5px;margin-top:8px">支持换行用 &lt;br&gt; 标签 · 金色高亮示例 &lt;b style="color:#E8BC4F"&gt;90天&lt;/b&gt; · 留空 = 恢复默认</p>
   </div>
 <div class="card">
