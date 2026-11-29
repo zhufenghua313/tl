@@ -146,18 +146,18 @@ export default {
     const pageCSS = \`:root{--deep:#14213D;--gold:#D9A521;--goldL:#E8BC4F;}
 *{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:"Microsoft YaHei",sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f0f2f5;}
-.box{background:rgba(255,255,255,.06);border:1px solid rgba(217,165,33,.35);border-radius:16px;padding:36px 30px;width:min(94vw,460px);box-shadow:0 18px 50px rgba(0,0,0,.4);backdrop-filter:blur(8px);}
-h1{color:#fff;font-size:30px;margin-bottom:10px;text-align:center;}
-p{color:rgba(255,255,255,.7);font-size:17px;margin-bottom:18px;text-align:center;line-height:1.9;}
-input{width:100%;padding:15px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-size:19px;margin-bottom:14px;outline:none;text-align:center;letter-spacing:1px;}
+.box{background:#fff;border:1px solid #d7dfea;border-radius:16px;padding:36px 30px;width:min(94vw,460px);box-shadow:0 12px 32px rgba(9,30,66,.12);}
+h1{color:#1B4A7A;font-size:30px;margin-bottom:10px;text-align:center;}
+p{color:#5F7188;font-size:17px;margin-bottom:18px;text-align:center;line-height:1.9;}
+input{width:100%;padding:15px 16px;border-radius:10px;border:1.5px solid #d7dfea;background:#fff;color:#1B4A7A;font-size:19px;margin-bottom:14px;outline:none;text-align:center;letter-spacing:1px;}
 input:focus{border-color:var(--gold);}
 button{width:100%;padding:15px;border:none;border-radius:10px;cursor:pointer;font-size:18px;font-weight:bold;background:linear-gradient(135deg,var(--gold),var(--goldL));color:#14213D;}
 .err{color:#E88;margin-bottom:12px;font-size:16.5px;text-align:center;}
-.file{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:14px 16px;margin-bottom:10px;}
+.file{display:flex;align-items:center;gap:12px;background:#F4F7FB;border:1px solid #d7dfea;border-radius:12px;padding:14px 16px;margin-bottom:10px;}
 .file .fi{font-size:26px;flex-shrink:0;}
 .file .fn{flex:1;min-width:0;}
-.file .fn b{color:#fff;font-size:18px;display:block;word-break:break-all;}
-.file .fn span{color:rgba(255,255,255,.6);font-size:15px;}
+.file .fn b{color:#1B4A7A;font-size:18px;display:block;word-break:break-all;}
+.file .fn span{color:#5F7188;font-size:15px;}
 .file a{flex-shrink:0;display:inline-block;padding:11px 20px;border-radius:9px;background:linear-gradient(135deg,var(--gold),var(--goldL));color:#14213D;font-weight:700;font-size:16.5px;text-decoration:none;}
 .note{color:rgba(255,255,255,.55);font-size:15px;margin-top:16px;text-align:center;line-height:1.8;}\`;
 
@@ -191,7 +191,7 @@ button{width:100%;padding:15px;border:none;border-radius:10px;cursor:pointer;fon
 <a href="/up" style="display:block;text-align:center;padding:12px;border-radius:11px;background:linear-gradient(135deg,#2E7D4F,#4E9E77);color:#fff;text-decoration:none;font-weight:700;font-size:18px">📤 我要分享文件</a>
 <p style="font-size:15px;margin-top:8px;margin-bottom:0">上传文件并自己设置提取码和删除码</p>
 </div>
-<p style="margin-top:16px"><a href="\${HOME}" style="color:rgba(255,255,255,.5);font-size:14.5px;text-decoration:none">← 返回\${HOME_NAME}</a></p>
+<p style="margin-top:16px"><a href="\${HOME}" style="color:#5F7188;font-size:14.5px;text-decoration:none">← 返回\${HOME_NAME}</a></p>
 </div></body></html>\`;
 
     /* ===== 路由 ===== */
@@ -210,9 +210,9 @@ button{width:100%;padding:15px;border:none;border-radius:10px;cursor:pointer;fon
 <div id="prog" style="display:none;margin-top:12px">
 <div style="background:rgba(255,255,255,.1);border-radius:99px;height:14px;overflow:hidden;position:relative">
 <div id="progBar" style="width:0%;height:100%;background:linear-gradient(90deg,#D9A521,#E8BC4F);transition:width .2s"></div>
-<span id="progTxt" style="position:absolute;inset:0;text-align:center;font-size:10.5px;line-height:14px;color:#fff">0%</span>
+<span id="progTxt" style="position:absolute;inset:0;text-align:center;font-size:10.5px;line-height:14px;color:#14213D">0%</span>
 </div>
-<div id="progSub" style="text-align:center;font-size:11px;color:rgba(255,255,255,.5);margin-top:5px"></div>
+<div id="progSub" style="text-align:center;font-size:11px;color:#5F7188;margin-top:5px"></div>
 </div>
 </form>
 <div style="margin-top:14px;padding:11px 13px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-radius:10px;text-align:left">
@@ -283,8 +283,8 @@ button{width:100%;padding:15px;border:none;border-radius:10px;cursor:pointer;fon
         rc.innerHTML=
           "<p style='font-size:17px;margin-bottom:10px'>\ud83d\udccc 请牢记提取码及删除码</p>"+
           "<div class='file' style='margin:0 0 10px;text-align:left'><div class='fi'>\ud83d\udcc4</div><div class='fn'><b>"+escX(d.name)+"</b><span>"+d.sizeKB+" KB</span></div></div>"+
-          "<div style='background:rgba(217,165,33,.12);border:1px solid rgba(217,165,33,.4);border-radius:10px;padding:12px 14px;margin-bottom:10px'><span style='color:rgba(255,255,255,.6);font-size:15px'>提取码（请牢记）</span><br><b style='color:#E8BC4F;font-size:22px;letter-spacing:2px'>"+escX(d.dlPw)+"</b></div>"+
-          "<div style='background:rgba(176,58,46,.15);border:1px solid rgba(176,58,46,.5);border-radius:10px;padding:12px 14px;margin-bottom:8px'><span style='color:rgba(255,255,255,.6);font-size:15px'>删除码（请牢记）</span><br><b style='color:#E88;font-size:22px;letter-spacing:2px'>"+escX(d.delPw)+"</b></div>";
+          "<div style='background:rgba(217,165,33,.12);border:1px solid rgba(217,165,33,.4);border-radius:10px;padding:12px 14px;margin-bottom:10px'><span style='color:#4a5a70;font-size:15px'>提取码（请牢记）</span><br><b style='color:#E8BC4F;font-size:22px;letter-spacing:2px'>"+escX(d.dlPw)+"</b></div>"+
+          "<div style='background:rgba(176,58,46,.15);border:1px solid rgba(176,58,46,.5);border-radius:10px;padding:12px 14px;margin-bottom:8px'><span style='color:#4a5a70;font-size:15px'>删除码（请牢记）</span><br><b style='color:#E88;font-size:22px;letter-spacing:2px'>"+escX(d.delPw)+"</b></div>";
         var fp2=document.getElementById("filePick");
         if(fp2){f.replaceChild(rc,fp2);}else{f.appendChild(rc);}
         var hideIns=f.querySelectorAll('input[type="text"]');
@@ -435,13 +435,13 @@ button{width:100%;padding:15px;border:none;border-radius:10px;cursor:pointer;fon
 <h1>⚠️ 删除确认</h1>
 <p style="margin:14px 0">您输入的是「删除码」——确认要删除文件吗？</p>
 <div style="background:rgba(217,165,33,.12);border:1px solid rgba(217,165,33,.4);border-radius:10px;padding:13px 16px;margin-bottom:14px;word-break:break-all"><b>\${hit.file.replace(/</g, "&lt;")}</b></div>
-<p style="color:rgba(255,255,255,.6);font-size:14.5px;margin-bottom:18px">删除后：①文件进网盘回收站 ②该文件的提取码和删除码全部立即失效</p>
+<p style="color:#5F7188;font-size:14.5px;margin-bottom:18px">删除后：①文件进网盘回收站 ②该文件的提取码和删除码全部立即失效</p>
 <form method="POST" action="/">
 <input type="hidden" name="__del" value="1">
 <input type="hidden" name="tok" value="\${exp}.\${hit.file.replace(/"/g, "&quot;")}.\${sig}">
 <button type="submit" style="background:linear-gradient(135deg,#B03A2E,#D35445);">🗑 确认删除</button>
 </form>
-<a href="/" style="display:block;text-align:center;padding:11px;border-radius:11px;border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.7);text-decoration:none;font-size:14.5px">取消，返回</a>
+<a href="/" style="display:block;text-align:center;padding:11px;border-radius:11px;border:1px solid rgba(27,74,122,.3);color:#1B4A7A;background:#fff;text-decoration:none;font-size:14.5px">取消，返回</a>
 </div></body></html>\`, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
       }
       if (hit) return Response.redirect(new URL("/?t=" + (await mkShareToken(env, hit.file)), request.url).toString(), 302);
@@ -545,7 +545,7 @@ button{width:100%;padding:15px;border:none;border-radius:10px;cursor:pointer;fon
     };
 
     var inner = '<div class="wrap"><header class="top"><span class="badge">' + esc(head.badge) + '</span>' +
-      (recipe.logout ? '<button type="button" onclick="location.href=\'/\'" style="float:right;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:5px 12px;cursor:pointer;font-size:13px">🚪 退出</button>' : '') +
+      (recipe.logout ? '<button type="button" onclick="location.href=\'/\'" style="float:right;background:#fff;border:1px solid #d7dfea;color:#1B4A7A;border-radius:8px;padding:5px 12px;cursor:pointer;font-size:13px;box-shadow:0 2px 8px rgba(9,30,66,.08)">🚪 退出</button>' : '') +
       '<h1>' + esc(head.title) + '</h1><p>' + esc(head.sub) + '</p></header>' +
       (recipe.hint ? '<div class="hintbar">' + recipe.hint + '</div>' : '');
     recipe.sections.forEach(function (sec) {
