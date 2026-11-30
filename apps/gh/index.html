@@ -358,19 +358,31 @@ function dlgClose(){$('dlg-mask').style.display='none';
  const el=$('dlg-input');
  if(el&&el.tagName==='SELECT'){const inp=document.createElement('input');inp.id='dlg-input';el.replaceWith(inp)}}
 function downloadFile(fp){toast('⏬ 正在下载 '+fp.split('/').pop()+' …','i');
+ /* v12 病根修复（11-30 17:12 站长手机实测两次失败）：contents API 拒发 >1MB 大文件（403 too_large）
+    且 fetch→blob 老路在大文件上爆内存+立即 revoke 让手机异步下载器取空。
+    新链路：小文件（API 能给内容）走 blob；大文件自动改走 RAW 直链通道（同源流式转发，无大小限制）。 */
  gh('/contents/'+fp).then(f=>{
   const b64=f.content||'';
-  const mime=f.encoding==='base64'?(window.atob(b64).length?'application/octet-stream':'text/plain'):'text/plain';
   const bin=atob(b64.replace(/\n/g,''));
   const arr=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([arr]));
   a.download=f.name;
+  document.body.appendChild(a);
   a.click();
-  URL.revokeObjectURL(a.href);
+  setTimeout(function(){try{URL.revokeObjectURL(a.href);a.remove()}catch(e){}},8000); /* 不立即销毁：手机异步取件需要缓冲 */
   toast('✅ 已下载 '+f.name+'（浏览器下载文件夹）');
- }).catch(e=>toast('下载失败：'+e.message,'e'))}
+ }).catch(e=>{
+  const m=String(e&&e.message||'');
+  if(/too|large|exceeds|403/i.test(m)){ /* 大文件：RAW 直链通道 */
+   const a=document.createElement('a');
+   a.href='https://gh.efcc.cc/'+REPO+'/main/'+fp;
+   a.download=fp.split('/').pop();
+   document.body.appendChild(a);a.click();setTimeout(function(){try{a.remove()}catch(x){}},3000);
+   toast('📦 大文件已交浏览器直下（看下载进度条）');
+  }else toast('下载失败：'+m,'e');
+ })}
 /* v11: 目的地选择器（拉全仓库文件夹树→下拉选择） */
 function destDlg(title,cb){const m=$('dlg-mask');$('dlg-title').textContent=title;
  const old=$('dlg-input');
