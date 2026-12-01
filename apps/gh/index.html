@@ -369,7 +369,8 @@ function downloadFile(fp,sz){toast('⏬ 正在下载 '+fp.split('/').pop()+' …
     ①按大小分流：大文件根本不试 contents API（>1MB 必 403 too_large，还烧限流额度），直接 RAW 直链；
     ②空内容防护：API 回包异常时绝不产出 0 字节文件，自动转 RAW；
     ③限流/网络类失败也兜底转 RAW（同源流式，手机实测可拉 37MB）。 */
- if(sz && sz>900*1024){ rawDown(fp); return; }
+ const isMob=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+ if(isMob||sz>900*1024){ rawDown(fp); return; } /* v13.1: 手机浏览器对blob下载支持不稳，一律走浏览器直下 */
  gh('/contents/'+fp).then(f=>{
   const b64=f.content||'';
   const bin=atob(b64.replace(/\n/g,''));
