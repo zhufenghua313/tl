@@ -207,7 +207,7 @@ function loadDir(path){curPath=path;closeEditor();
     +'<button class="mini" onclick="event.stopPropagation();renameDirAsk(\''+fp+'\')">改名</button>'
     +'<button class="mini dz" onclick="event.stopPropagation();deleteDirAsk(\''+fp+'\')">删除</button></span></div>'}
    else{h+='<div class="item" onclick="openFile(\''+fp+'\')"><input type="checkbox" class="pick" data-pick="'+fp+'" data-b64="'+it.sha+'" data-type="file" onclick="event.stopPropagation();updateBatchBar()"><span class="ic">📄</span><span class="nm" title="'+it.name+'">'+it.name+'</span><span class="mt">'+fmtSize(it.size)+' · '+fmtTime(it.mtime)+'</span><span class="ops">'
-    +'<button class="mini" onclick="event.stopPropagation();downloadFile(\''+fp+'\')">下载</button>'+'<button class="mini" onclick="event.stopPropagation();copyTo(\''+fp+'\')">复制</button>'+'<button class="mini" onclick="event.stopPropagation();moveTo(\''+fp+'\')">移动</button>'+'<button class="mini" onclick="event.stopPropagation();openFile(\''+fp+'\')">编辑</button>'
+    +'<button class="mini" onclick="event.stopPropagation();downloadFile(\''+fp+'\','+(it.size||0)+')">下载</button>'+'<button class="mini" onclick="event.stopPropagation();copyTo(\''+fp+'\')">复制</button>'+'<button class="mini" onclick="event.stopPropagation();moveTo(\''+fp+'\')">移动</button>'+'<button class="mini" onclick="event.stopPropagation();openFile(\''+fp+'\')">编辑</button>'
     +'<button class="mini" onclick="event.stopPropagation();renameAsk(\''+fp+'\',\''+it.sha+'\')">改名</button>'
     +'<button class="mini dz" onclick="event.stopPropagation();deleteAsk(\''+fp+'\',\''+it.sha+'\')">删除</button></span></div>'}});
   h+=selRow;
@@ -262,20 +262,36 @@ function dlg(title,val,cb){$('dlg-title').textContent=title;$('dlg-input').value
 function dlgClose(){$('dlg-mask').style.display='none';
  const el=$('dlg-input');
  if(el&&el.tagName==='SELECT'){const inp=document.createElement('input');inp.id='dlg-input';el.replaceWith(inp)}}
-function downloadFile(fp){toast('⏬ 正在下载 '+fp.split('/').pop()+' …','i');
+function rawDown(fp){ /* v13 统一 RAW 直链通道（同源 gh.efcc.cc 流式转发，无大小限制） */
+ const a=document.createElement('a');
+ a.href='https://gh.efcc.cc/'+REPO+'/main/'+fp;
+ a.download=fp.split('/').pop();
+ document.body.appendChild(a);a.click();setTimeout(function(){try{a.remove()}catch(x){}},3000);
+ toast('📦 大文件已交浏览器直下（看下载进度条）');
+}
+function downloadFile(fp,sz){toast('⏬ 正在下载 '+fp.split('/').pop()+' …','i');
+ /* v13（12-01 欢乐平台0字节案同修）：①大文件(>900KB)不试 contents API（>1MB 必 403
+    too_large）直接 RAW 直链；②API 回包异常绝不产出 0 字节文件；③限流/网络失败兜底转 RAW */
+ if(sz && sz>900*1024){ rawDown(fp); return; }
  gh('/contents/'+fp).then(f=>{
   const b64=f.content||'';
   const mime=f.encoding==='base64'?(window.atob(b64).length?'application/octet-stream':'text/plain'):'text/plain';
   const bin=atob(b64.replace(/\n/g,''));
   const arr=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+  if(!arr.length){ rawDown(fp); return; }
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([arr]));
   a.download=f.name;
+  document.body.appendChild(a);
   a.click();
-  URL.revokeObjectURL(a.href);
+  setTimeout(function(){try{URL.revokeObjectURL(a.href);a.remove()}catch(e){}},8000); /* 延迟销毁：手机异步取件需缓冲 */
   toast('✅ 已下载 '+f.name+'（浏览器下载文件夹）');
- }).catch(e=>toast('下载失败：'+e.message,'e'))}
+ }).catch(e=>{
+  const m=String(e&&e.message||'');
+  if(/too|large|exceed|403|limit|network|failed/i.test(m)) rawDown(fp);
+  else toast('下载失败：'+m,'e');
+ })}
 /* v11: 目的地选择器（拉全仓库文件夹树→下拉选择） */
 function destDlg(title,cb){const m=$('dlg-mask');$('dlg-title').textContent=title;
  const old=$('dlg-input');
