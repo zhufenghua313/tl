@@ -274,7 +274,8 @@ function rawDown(fp){ /* v13 统一 RAW 直链通道（同源 gh.efcc.cc 流式�
 function downloadFile(fp,sz){toast('⏬ 正在下载 '+fp.split('/').pop()+' …','i');
  /* v13（12-01 欢乐平台0字节案同修）：①大文件(>900KB)不试 contents API（>1MB 必 403
     too_large）直接 RAW 直链；②API 回包异常绝不产出 0 字节文件；③限流/网络失败兜底转 RAW */
- if(sz && sz>900*1024){ rawDown(fp); return; }
+ const isMob=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+ if(isMob||sz>900*1024){ rawDown(fp); return; } /* v13.1: 手机浏览器对blob下载支持不稳，一律走浏览器直下 */
  gh('/contents/'+fp).then(f=>{
   const b64=f.content||'';
   const mime=f.encoding==='base64'?(window.atob(b64).length?'application/octet-stream':'text/plain'):'text/plain';
