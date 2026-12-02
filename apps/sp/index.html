@@ -12,7 +12,6 @@ h2{color:#1a4a8a;margin:0 0 4px;font-size:20px}
 textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid #c8d6e5;border-radius:9px;font-size:15px;height:88px;resize:none}
 button{padding:12px;background:#1a4a8a;color:#fff;border:none;border-radius:9px;font-size:17px;width:100%;margin-top:12px;cursor:pointer}
 button:disabled{background:#9db4cc;cursor:default}
-button.sub2{background:none;color:#9db4cc;font-size:13px;padding:6px;margin-top:6px}
 #res{display:none;margin-top:16px;border-top:1px dashed #c8d6e5;padding-top:14px}
 #t{font-weight:600;color:#234;font-size:15px;line-height:1.5;margin:0 0 6px}
 #s{color:#8899aa;font-size:13px;margin:0 0 10px}
@@ -20,24 +19,13 @@ video{width:100%;border-radius:10px;background:#000;max-height:44vh}
 .u{font-size:11px;color:#7a8ea3;word-break:break-all;background:#f4f8fc;padding:8px;border-radius:8px;margin:10px 0;max-height:64px;overflow:auto}
 .copy{background:#2e8b57}
 #msg{color:#c0392b;font-size:14px;min-height:18px;margin:8px 0 0}
-.pw{max-width:280px;margin:40vh auto 0;text-align:center}
-input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #c8d6e5;border-radius:9px;font-size:17px;text-align:center}
 </style>
 </head>
 <body>
-<!-- 口令门（首次输口令，之后自动记住） -->
-<div class="card pw" id="pwCard" style="display:none">
+<!-- 主界面（公开使用，2026-12-02 站长拍板去口令） -->
+<div class="card" id="main">
   <h2>视频提取器</h2>
-  <p class="sub">请输入口令进入</p>
-  <input id="pwIn" type="password" placeholder="口令" autofocus>
-  <button onclick="doPw()">进 入</button>
-  <p id="msg1" style="color:#c0392b;font-size:14px;min-height:18px"></p>
-</div>
-
-<!-- 主界面 -->
-<div class="card" id="main" style="display:none">
-  <h2>视频提取器</h2>
-  <p class="sub">粘贴整段分享文本 → 提取 → 复制 / 保存（自用工具）</p>
+  <p class="sub">粘贴整段分享文本 → 提取 → 复制 / 保存（欢乐工具站）</p>
   <textarea id="tx" placeholder="把视频的分享内容整段粘贴到这里…（长按输入框→粘贴）"></textarea>
   <button id="go" onclick="doit()">提 取</button>
   <p id="msg"></p>
@@ -46,44 +34,18 @@ input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #c8d6e5;bor
     <video id="v" controls playsinline></video>
     <div class="u" id="u"></div>
     <button class="copy" id="cp" onclick="cp()">一键复制视频地址</button>
-    <button class="sub2" onclick="localStorage.removeItem('spPw');location.reload()">退出</button>
   </div>
 </div>
 
 <script>
-var PW = localStorage.getItem('spPw') || '';
 var U = '';
-
-/* 口令指纹（进主界面用） */
-async function sha256(s){
-  var b = new TextEncoder().encode(s);
-  var h = await crypto.subtle.digest('SHA-256', b);
-  return Array.from(new Uint8Array(h)).map(function(x){return x.toString(16).padStart(2,'0')}).join('');
-}
-
-if (PW) { document.getElementById('main').style.display='block'; }
-else { document.getElementById('pwCard').style.display='block'; }
-
-async function doPw(){
-  var v = document.getElementById('pwIn').value;
-  if (!v) return;
-  PW = await sha256(v);
-  /* 先拿口令试一下端点（错口令会 401） */
-  try{
-    var r = await fetch('/sp/api', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({pw:PW, text:'https://probe.invalid/x'})});
-    if (r.status === 401) { document.getElementById('msg1').textContent='口令不对，再想想'; return; }
-    localStorage.setItem('spPw', PW);
-    document.getElementById('pwCard').style.display='none';
-    document.getElementById('main').style.display='block';
-  }catch(e){ document.getElementById('msg1').textContent='网络出错，再试一次'; }
-}
 
 function doit(){
   var t = document.getElementById('tx').value.trim();
   var m = document.getElementById('msg'), go = document.getElementById('go');
   m.textContent=''; if(!t){m.textContent='先粘贴点东西呀';return;}
   go.disabled=true; go.textContent='提取中…';
-  fetch('/sp/api', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({pw:PW, text:t})})
+  fetch('/sp/api', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text:t})})
   .then(function(r){return r.json()})
   .then(function(d){
     go.disabled=false; go.textContent='提 取';
