@@ -59,17 +59,32 @@ function doit(){
   var m = document.getElementById('msg'), go = document.getElementById('go');
   m.textContent=''; if(!t){m.textContent='先粘贴点东西呀';return;}
   go.disabled=true; go.textContent='提取中…';
-  fetch('/sp/api', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text:t})})
-  .then(function(r){return r.json()})
-  .then(function(d){
-    go.disabled=false; go.textContent='提 取';
-    if(!d.ok){m.textContent=d.msg;return;}
-    U=d.url; T=d.title||'视频';
-    document.getElementById('res').style.display='block';
-    document.getElementById('t').textContent=T;
-    document.getElementById('s').textContent='大小 '+d.size;
-    document.getElementById('v').src=U;
-  }).catch(function(){go.disabled=false; go.textContent='提 取'; m.textContent='网络出错，再试一次';});
+  /* v3.6 2026-12-02：节点抖动自动换路重试——CF 不同节点抓快手质量不一，
+     同节点重试没用（Worker 已试3回）；重新请求=有机会落到别的节点 */
+  var attempt = 0;
+  function tryOnce(){
+    fetch('/sp/api', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text:t})})
+    .then(function(r){return r.json()})
+    .then(function(d){
+      if(!d.ok && d.retryable && attempt < 2){
+        attempt++;
+        go.disabled=true; go.textContent='网络抖，换路重试('+attempt+'/2)…';
+        setTimeout(tryOnce, 1200*attempt);
+        return;
+      }
+      go.disabled=false; go.textContent='提 取';
+      if(!d.ok){m.textContent=d.msg;return;}
+      U=d.url; T=d.title||'视频';
+      document.getElementById('res').style.display='block';
+      document.getElementById('t').textContent=T;
+      document.getElementById('s').textContent='大小 '+d.size;
+      document.getElementById('v').src=U;
+    }).catch(function(){
+      if(attempt < 2){attempt++; go.textContent='网络抖，换路重试('+attempt+'/2)…'; setTimeout(tryOnce, 1200*attempt); return;}
+      go.disabled=false; go.textContent='提 取'; m.textContent='网络出错，再点一次试试';
+    });
+  }
+  tryOnce();
 }
 
 function cp(){
