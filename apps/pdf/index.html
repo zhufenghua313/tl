@@ -206,7 +206,7 @@ function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').rep
 function save(blob, name, hint){
   const a = $('dlbtn'); a.href = URL.createObjectURL(blob); a.download = name;
   $('result').style.display = 'block'; $('rhint').innerHTML = hint || '';
-  prog(1, '完成 ✓ 点击下方按钮保存');
+  prog(1, '完成 ✓ 点击下方按钮保存（在浏览器里打开本页才可保存文件）');
 }
 
 /* ===== 主流程 ===== */
@@ -647,5 +647,6 @@ async function pdf2excel(f){
   }
 }
 </script>
+<script>(function(){if(/MicroMessenger/i.test(navigator.userAgent)){var d=document.createElement('div');d.innerHTML='您在微信里打开——转换完成后保存文件，请点右上角 <b>⋯</b> 选<b>「在浏览器打开」</b>再下载';d.style.cssText='color:#b06a00;font-size:13px;background:#fff7e0;border:1px solid #f5d98a;border-radius:9px;padding:10px 12px;margin:0 0 12px;text-align:center;line-height:1.6';document.querySelector('.wrap').insertBefore(d,document.querySelector('.wrap').firstChild);}})();</script>
 </body>
 </html>
