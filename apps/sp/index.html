@@ -13,32 +13,41 @@ textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid #c8d6e5;
 button{padding:12px;background:#1a4a8a;color:#fff;border:none;border-radius:9px;font-size:17px;width:100%;margin-top:12px;cursor:pointer}
 button:disabled{background:#9db4cc;cursor:default}
 #res{display:none;margin-top:16px;border-top:1px dashed #c8d6e5;padding-top:14px}
-#t{font-weight:600;color:#234;font-size:15px;line-height:1.5;margin:0 0 6px}
+#t{font-weight:600;color:#234;font-size:15px;line-height:1.5;margin:0 0 6px;word-break:break-all}
 #s{color:#8899aa;font-size:13px;margin:0 0 10px}
 video{width:100%;border-radius:10px;background:#000;max-height:44vh}
-.u{font-size:11px;color:#7a8ea3;word-break:break-all;background:#f4f8fc;padding:8px;border-radius:8px;margin:10px 0;max-height:64px;overflow:auto}
 .copy{background:#2e8b57}
+.dl{background:#1a4a8a}
 #msg{color:#c0392b;font-size:14px;min-height:18px;margin:8px 0 0}
+.tip{color:#9a8a4a;font-size:12px;background:#fdf6e3;border:1px solid #f0e0b0;border-radius:8px;padding:8px 10px;margin-top:10px;line-height:1.6}
+.wxtip{display:none;color:#b06a00;font-size:13px;background:#fff7e0;border:1px solid #f5d98a;border-radius:9px;padding:10px 12px;margin:0 0 12px;line-height:1.6}
 </style>
 </head>
 <body>
-<!-- 主界面（公开使用，2026-12-02 站长拍板去口令） -->
+<!-- 主界面（公开使用；v3 2026-12-02：去地址框+下载按钮） -->
 <div class="card" id="main">
+  <div class="wxtip" id="wxtip">您正在微信里打开——点右上角 <b>⋯</b> 选<b>「在浏览器打开」</b>，才能用下载功能。</div>
   <h2>视频提取器</h2>
-  <p class="sub">粘贴整段分享文本 → 提取 → 复制 / 保存（欢乐工具站）</p>
+  <p class="sub">粘贴整段分享文本 → 提取 → 复制 / 下载（欢乐工具站）</p>
   <textarea id="tx" placeholder="把视频的分享内容整段粘贴到这里…（长按输入框→粘贴）"></textarea>
   <button id="go" onclick="doit()">提 取</button>
   <p id="msg"></p>
   <div id="res">
     <p id="t"></p><p id="s"></p>
     <video id="v" controls playsinline></video>
-    <div class="u" id="u"></div>
     <button class="copy" id="cp" onclick="cp()">一键复制视频地址</button>
+    <button class="dl" id="dlb" onclick="dl()">⬇ 下载视频（浏览器）</button>
+    <div class="tip">⚠ 下载要在<b>浏览器</b>里进行：微信/QQ 内打开请点右上角 <b>⋯</b> 选「在浏览器打开」。在 APP 内无法下载时，用「复制地址」粘到浏览器地址栏也一样存。</div>
   </div>
 </div>
 
 <script>
-var U = '';
+var U = '', T = '';
+/* 微信内置浏览器识别——提示"在浏览器打开"才能下载 */
+(function(){
+  var ua = navigator.userAgent || '';
+  if (/MicroMessenger/i.test(ua)) { document.getElementById('wxtip').style.display='block'; }
+})();
 
 function doit(){
   var t = document.getElementById('tx').value.trim();
@@ -50,11 +59,11 @@ function doit(){
   .then(function(d){
     go.disabled=false; go.textContent='提 取';
     if(!d.ok){m.textContent=d.msg;return;}
-    U=d.url; document.getElementById('res').style.display='block';
-    document.getElementById('t').textContent=d.title;
+    U=d.url; T=d.title||'视频';
+    document.getElementById('res').style.display='block';
+    document.getElementById('t').textContent=T;
     document.getElementById('s').textContent='大小 '+d.size;
-    document.getElementById('v').src=d.url;
-    document.getElementById('u').textContent=d.url;
+    document.getElementById('v').src=U;
   }).catch(function(){go.disabled=false; go.textContent='提 取'; m.textContent='网络出错，再试一次';});
 }
 
@@ -63,6 +72,29 @@ function cp(){
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(U).then(ok);}
   else{var i=document.createElement('input');i.value=U;document.body.appendChild(i);i.select();document.execCommand('copy');i.remove();ok();}
   function ok(){var b=document.getElementById('cp');b.textContent='已复制√';setTimeout(function(){b.textContent='一键复制视频地址';},1600);}
+}
+
+function dl(){
+  if(!U)return;
+  var b=document.getElementById('dlb');
+  b.disabled=true; b.textContent='下载中…（'+T+'）';
+  fetch(U)
+  .then(function(r){
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return r.blob();
+  })
+  .then(function(blob){
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=(T.replace(/[\\/:*?"<>|#\s]+/g,' ').trim()||'视频')+'.mp4';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},60000);
+    b.disabled=false; b.textContent='⬇ 下载视频';
+  })
+  .catch(function(e){
+    b.disabled=false; b.textContent='⬇ 下载视频';
+    alert('下载没成功：'+e.message+'\n可用"复制地址"后粘贴到浏览器下载');
+  });
 }
 </script>
 </body>
