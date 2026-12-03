@@ -205,6 +205,7 @@ function fmtSize(n){ return n>1048576 ? (n/1048576).toFixed(1)+' MB' : Math.roun
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function save(blob, name, hint){
   const a = $('dlbtn'); a.href = URL.createObjectURL(blob); a.download = name;
+  $('fName').textContent = name; $('fSize').textContent = fmtSize(blob.size);
   $('result').style.display = 'block'; $('rhint').innerHTML = hint || '';
   prog(1, '完成 ✓ 点击下方按钮保存（在浏览器里打开本页才可保存文件）');
 }
