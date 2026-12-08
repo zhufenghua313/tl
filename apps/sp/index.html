@@ -18,9 +18,7 @@ button:disabled{background:#9db4cc;cursor:default}
 video{width:100%;border-radius:10px;background:#000;max-height:44vh}
 .copy{background:#2e8b57}
 .dl{background:#1a4a8a}
-.row2{display:flex;gap:10px;margin-top:10px}
 .ghost{background:#fff;color:#1a4a8a;border:1.5px solid #b9ccdf;font-size:15px;padding:10px}
-.row2 .ghost{flex:1}
 #msg{color:#c0392b;font-size:14px;min-height:18px;margin:8px 0 0}
 .wxtip{display:none;color:#b06a00;font-size:13px;background:#fff7e0;border:1px solid #f5d98a;border-radius:9px;padding:10px 12px;margin:0 0 12px;line-height:1.6}
 </style>
@@ -40,9 +38,6 @@ video{width:100%;border-radius:10px;background:#000;max-height:44vh}
     <video id="v" controls playsinline></video>
     <button class="copy" id="cp" onclick="cp()">一键复制视频地址</button>
     <button class="dl" id="dlb" onclick="dl()">⬇ 下载视频</button>
-    <div class="row2">
-      <button class="ghost" onclick="nextOne()">↩ 提取下一个</button>
-    </div>
   </div>
   <a class="ghost" href="/" style="text-decoration:none;display:block;text-align:center;margin-top:14px">🏠 返回工具站</a>
 </div>
@@ -104,15 +99,7 @@ function dl(){
   document.body.appendChild(a); a.click(); a.remove();
 }
 
-function nextOne(){
-  document.getElementById('res').style.display='none';
-  document.getElementById('tx').value='';
-  updAux();
-  window.scrollTo({top:0, behavior:'smooth'});
-  document.getElementById('tx').focus();
-}
-
-/* v3.7 2026-12-08：智能按钮——框内有内容=清空（换新链接），框内空白=粘贴（读剪贴板） */
+/* v3.8 2026-12-08：删"提取下一个"（与上方清空/粘贴按钮功能重复，一个页面就够） */
 var txEl = document.getElementById('tx');
 function updAux(){
   var has = txEl.value.trim().length > 0;
