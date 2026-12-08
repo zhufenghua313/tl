@@ -32,6 +32,7 @@ video{width:100%;border-radius:10px;background:#000;max-height:44vh}
   <h2>视频提取器</h2>
   <p class="sub">粘贴整段分享文本 → 提取 → 复制 / 下载（欢乐工具站）</p>
   <textarea id="tx" placeholder="把视频的分享内容整段粘贴到这里…（长按输入框→粘贴）"></textarea>
+  <button id="aux" class="ghost" onclick="auxClick()">📋 粘贴链接</button>
   <button id="go" onclick="doit()">提 取</button>
   <p id="msg"></p>
   <div id="res">
@@ -106,9 +107,43 @@ function dl(){
 function nextOne(){
   document.getElementById('res').style.display='none';
   document.getElementById('tx').value='';
+  updAux();
   window.scrollTo({top:0, behavior:'smooth'});
   document.getElementById('tx').focus();
 }
+
+/* v3.7 2026-12-08：智能按钮——框内有内容=清空（换新链接），框内空白=粘贴（读剪贴板） */
+var txEl = document.getElementById('tx');
+function updAux(){
+  var has = txEl.value.trim().length > 0;
+  document.getElementById('aux').textContent = has ? '🗑 清空，换个链接' : '📋 粘贴链接';
+}
+function auxClick(){
+  var m = document.getElementById('msg');
+  if(txEl.value.trim()){
+    txEl.value='';
+    document.getElementById('res').style.display='none';
+    m.textContent='';
+    updAux();
+    txEl.focus();
+  }else{
+    if(navigator.clipboard && navigator.clipboard.readText){
+      navigator.clipboard.readText().then(function(t){
+        if(t && t.trim()){ txEl.value=t.trim(); updAux(); m.style.color='#2e8b57'; m.textContent='已粘贴√ 点「提 取」开始'; }
+        else{ m.textContent='剪贴板是空的，先去复制分享链接吧'; }
+        setTimeout(function(){ m.textContent=''; m.style.color=''; }, 2600);
+      }).catch(function(){
+        m.textContent='浏览器没放行自动粘贴，请长按输入框手动粘贴';
+        txEl.focus();
+      });
+    }else{
+      m.textContent='此浏览器不支持自动粘贴，请长按输入框手动粘贴';
+      txEl.focus();
+    }
+  }
+}
+txEl.addEventListener('input', updAux);
+updAux();
 </script>
 </body>
 </html>
