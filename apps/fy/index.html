@@ -38,8 +38,9 @@ body{background:var(--page);min-height:100vh;color:var(--ink);font-family:system
 #out.empty::before{content:'翻译';color:var(--ph);font-weight:800}
 #out.busy{color:var(--ph)}
 #out.busy::before{content:'翻译中…'}
+#out.busy.busylong::before{content:'AI 深度翻译中，约需 10~30 秒，请稍候…'}
 #out.rough{color:var(--ink);opacity:.72}
-#out.rough::after{content:' （初译，AI 精译中…）';color:var(--ph);font-size:14px;font-weight:400;font-style:italic}
+#out.rough::after{content:' （初译，正在深度润色…）';color:var(--ph);font-size:14px;font-weight:400;font-style:italic}
 .outrow{display:flex;align-items:center;gap:8px;padding:8px 2px 2px;min-height:36px}
 .pillbtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 15px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer}
 .pillbtn:hover{background:var(--soft)}
@@ -238,14 +239,15 @@ clr.onclick=()=>{src.value='';upd();out.className='empty';out.textContent='';las
 async function doTrans(auto){
   const text=src.value.trim();
   if(!text){show('请先输入要翻译的内容');src.focus();return}
-  if(busy)return;
+  if(busy){show('正在翻译中，AI 精译马上就好，请稍候~');return}
   if(text===lastText&&tgtLang===lastTgt&&!auto){show('内容没变，译文还在下面');return}
   busy=true;go.disabled=true;go.textContent='…';
-  out.className='busy';out.textContent='';cp.disabled=true;eng.textContent='';
+  out.className='busy'+(text.length>=50?' busylong':'');out.textContent='';cp.disabled=true;eng.textContent='';
   const seq=++seqNo;
   let fastDone=false;
-  /* 第一路：快译（秒级），先垫底 */
-  (async()=>{
+  const longText=text.length>=50; /* 长文本快译易夹生，直接等精译 */
+  /* 第一路：快译（秒级），仅短文本垫底 */
+  if(!longText)(async()=>{
     try{
       const rf=await fetch('/fy/fast',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,target:tgtLang})});
       const df=await rf.json();
@@ -255,7 +257,7 @@ async function doTrans(auto){
         lastText=text;lastTgt=tgtLang;lastOut=df.translated;
         out.className='rough';out.textContent=df.translated;
         cp.disabled=false;
-        eng.textContent='初译完成，AI 精译中…';
+        eng.textContent='初译完成，正在深度润色（约 10~30 秒）…';
       }
     }catch(e){}
   })();
