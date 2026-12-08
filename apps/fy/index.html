@@ -45,6 +45,10 @@ body{background:var(--page);min-height:100vh;color:var(--ink);font-family:system
 .pillbtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 15px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer}
 .pillbtn:hover{background:var(--soft)}
 .ghost{width:36px;height:36px;border:none;background:transparent;border-radius:9px;font-size:16px;color:var(--navy);cursor:pointer}
+/* v4.85 复制按钮醒目化：绿底胶囊"复制"，无译文时隐藏 */
+#cp{display:inline-block;width:auto;background:#2e8b57;color:#fff;border:none;border-radius:999px;padding:7px 20px;font-size:15px;font-weight:700}
+#cp:disabled{display:none}
+#cp:hover{background:#27794d}
 .ghost:hover{background:var(--soft)}
 .ghost:disabled{color:#B8C2D0;cursor:default}
 .enginetag{margin-left:auto;font-size:11px;color:var(--sub)}
@@ -115,7 +119,7 @@ body{background:var(--page);min-height:100vh;color:var(--ink);font-family:system
     <div class="outrow">
       <button class="pillbtn" id="redo">↻ 重新翻译</button>
       <button class="ghost" id="tts" title="朗读译文">🔊</button>
-      <button class="ghost" id="cp" title="复制译文" disabled>⧉</button>
+      <button class="ghost" id="cp" title="复制译文" disabled>复制</button>
       <span class="enginetag" id="eng"></span>
     </div>
   </div>
@@ -261,19 +265,50 @@ async function doTrans(auto){
       }
     }catch(e){}
   })();
-  /* 第二路：GLM 精译，到了就替换 */
+  /* 第二路：流式精译（fy-stream 专用 Worker），边生成边吐字；缓存命中走 JSON 快路 */
   try{
-    const r=await fetch('/fy/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,target:tgtLang})});
-    const d=await r.json();
+    const r=await fetch('/fyai/translate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,target:tgtLang,stream:true})});
+    const ct=r.headers.get('content-type')||'';
     if(seq!==seqNo)return;
-    if(!d.ok){
-      if(!fastDone){out.className='empty';out.textContent='';show(d.msg||'翻译失败，请稍后再试')}
-      else eng.textContent='（AI 精译没赶上，已用初译）';
+    if(ct.indexOf('event-stream')>-1){
+      out.className='';let acc='';let got=false;
+      const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+      while(true){
+        const {done,value}=await rd.read();if(done)break;
+        buf+=dec.decode(value,{stream:true});
+        const lines=buf.split('\n');buf=lines.pop();
+        for(const line of lines){
+          if(line.indexOf('data:')!==0)continue;
+          const p=line.slice(5).trim();
+          if(!p||p==='[DONE]')continue;
+          try{const j=JSON.parse(p);const dk=j.choices&&j.choices[0]&&j.choices[0].delta||{};
+            if(dk.content){acc+=dk.content;out.textContent=acc;got=true;cp.disabled=false;}
+          }catch(e){}
+        }
+      }
+      if(seq!==seqNo)return;
+      acc=acc.replace(/^["'\s]+|[\s"']+$/g,'').trim();
+      if(acc){
+        lastText=text;lastTgt=tgtLang;lastOut=acc;
+        out.textContent=acc;cp.disabled=false;
+        eng.textContent='AI 精译 ✓';
+      }else if(!got&&!fastDone){
+        out.className='empty';out.textContent='';show('翻译失败，请稍后再试');
+      }else{
+        eng.textContent=got?'':'（AI 精译没赶上，已用初译）';
+      }
     }else{
-      lastText=text;lastTgt=tgtLang;lastOut=d.translated||'';
-      out.className='';out.textContent=lastOut||'（没翻译出来，换个说法试试）';
-      cp.disabled=!lastOut;
-      eng.textContent='AI 精译 ✓';
+      const d=await r.json();
+      if(seq!==seqNo)return;
+      if(!d.ok){
+        if(!fastDone){out.className='empty';out.textContent='';show(d.msg||'翻译失败，请稍后再试')}
+        else eng.textContent='（AI 精译没赶上，已用初译）';
+      }else{
+        lastText=text;lastTgt=tgtLang;lastOut=d.translated||'';
+        out.className='';out.textContent=lastOut||'（没翻译出来，换个说法试试）';
+        cp.disabled=!lastOut;
+        eng.textContent='AI 精译 ✓';
+      }
     }
   }catch(e){
     if(seq===seqNo&&!fastDone){out.className='empty';out.textContent='';show('网络异常，请稍后再试')}
@@ -289,7 +324,7 @@ cp.onclick=async()=>{
   try{
     if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(lastOut)}
     else{const ta=document.createElement('textarea');ta.value=lastOut;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}
-    show('已复制到剪贴板');
+    cp.textContent='已复制√';setTimeout(()=>{cp.textContent='复制'},1500);
   }catch(e){show('复制失败，请手动选择复制')}
 };
 
