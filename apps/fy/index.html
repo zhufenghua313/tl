@@ -31,6 +31,10 @@ body{background:var(--page);min-height:100vh;color:var(--ink);font-family:system
 .toolrow{display:flex;align-items:center;gap:10px;padding:10px 2px 4px}
 .solidbtn{width:46px;height:46px;border:none;border-radius:14px;background:var(--navy);color:#fff;font-size:19px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
 .solidbtn:hover{background:#15406A}
+/* v4.86 工具行文字按钮：清空（灰）+ 粘贴（深蓝），宽随字 */
+.solidbtn.txt{width:auto;padding:0 16px;font-size:16px;font-weight:700}
+.solidbtn.gray{background:#E5EAF2;color:#41506B}
+.solidbtn.gray:hover{background:#D6DDE9}
 .count{margin-left:auto;font-size:12px;color:var(--sub)}
 .divider{border-top:1px dashed var(--line);margin:8px 0}
 .outwrap{min-height:110px}
@@ -110,7 +114,8 @@ body{background:var(--page);min-height:100vh;color:var(--ink);font-family:system
       <button class="clearx" id="clr" title="清空">✕</button>
     </div>
     <div class="toolrow">
-      <button class="solidbtn" id="paste" title="粘贴剪贴板">📋</button>
+      <button class="solidbtn gray txt" id="clearall" title="清空输入和译文">清空</button>
+      <button class="solidbtn txt" id="paste" title="粘贴剪贴板">粘贴</button>
       <button class="solidbtn" id="go" style="background:var(--blue)" title="翻译">译</button>
       <span class="count" id="count">0 / 2000</span>
     </div>
@@ -237,7 +242,10 @@ src.addEventListener('input',upd);
 src.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();doTrans()}
 });
-clr.onclick=()=>{src.value='';upd();out.className='empty';out.textContent='';lastText='';lastOut='';cp.disabled=true;eng.textContent='';src.focus()};
+/* v4.86 清空共用：小✕与工具行"清空"按钮同逻辑（清输入+清译文+复位） */
+const doClear=()=>{src.value='';upd();out.className='empty';out.textContent='';lastText='';lastOut='';cp.disabled=true;eng.textContent='';src.focus()};
+clr.onclick=doClear;
+$('clearall').onclick=doClear;
 
 /* 翻译核心 */
 async function doTrans(auto){
