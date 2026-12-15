@@ -9,6 +9,11 @@
 :root{--deep:#1B4A7A;--gold:#C9A227;--gold2:#b8912a;--card:#fff;--line:#d7dfea;--ink:#1B4A7A;--sub:#5F7188;--ok:#2e9e63;--err:#e07b52}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#f0f2f5;min-height:100vh;color:var(--ink)}
+.pnav{position:sticky;top:0;z-index:9;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid #d9d3c0}
+.pnav-in{display:flex;justify-content:space-between;align-items:center;max-width:680px;margin:0 auto;padding:11px 16px}
+.pbrand{display:flex;align-items:center;gap:9px;color:#14213D;font-weight:700;font-size:14.5px;letter-spacing:1.5px;text-decoration:none}
+.plamp{width:9px;height:9px;border-radius:50%;background:#E34B4B;box-shadow:0 0 10px 2px rgba(227,75,75,.7)}
+.pill2{padding:6px 15px;border:1.5px solid rgba(20,33,61,.3);border-radius:99px;background:#fff;color:#14213D;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}
 .wrap{max-width:680px;margin:0 auto;padding:26px 16px 40px}
 .hero{text-align:center;padding:10px 0 4px}
 .hero h1{font-size:31px;letter-spacing:1px;color:var(--ink)}
@@ -53,6 +58,7 @@ input[type=file]{display:none}
 </style>
 </head>
 <body>
+<nav class="pnav"><div class="pnav-in"><a class="pbrand" href="/"><span class="plamp"></span>欢乐工具站</a><a class="pill2" href="/">← 返回工具站</a></div></nav>
 <div class="wrap">
   <div class="hero">
     <h1>PDF <em>转换</em></h1>
