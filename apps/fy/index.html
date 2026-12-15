@@ -9,9 +9,12 @@
 :root{--page:#E9EFF7;--card:#fff;--soft:#EEF3F8;--line:#D0D8E4;--navy:#1B4A7A;--blue:#0F6CBD;--ink:#111418;--sub:#6B7280;--ph:#A8B3C4}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--page);min-height:100vh;color:var(--ink);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
-.topbar{display:flex;justify-content:space-between;align-items:center;max-width:720px;margin:0 auto;padding:14px 16px 0}
+.topbar{position:sticky;top:0;z-index:9;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar-in{display:flex;justify-content:space-between;align-items:center;max-width:720px;margin:0 auto;padding:12px 16px}
+.brand2{display:flex;align-items:center;gap:9px;color:var(--navy);font-weight:700;font-size:14.5px;letter-spacing:1.5px;text-decoration:none}
+.lamp2{width:9px;height:9px;border-radius:50%;background:#E34B4B;box-shadow:0 0 10px 2px rgba(227,75,75,.7);flex:none}
 .topbar a{color:var(--blue);text-decoration:none;font-size:14px;font-weight:600}
-.hero{text-align:center;padding:18px 16px 14px}
+.hero{text-align:center;padding:16px 16px 14px}
 .hero h1{font-size:24px;color:var(--navy);letter-spacing:1px}
 .hero p{font-size:13px;color:var(--sub);margin-top:4px}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px 40px}
@@ -99,7 +102,7 @@ body{background:var(--page);min-height:100vh;color:var(--ink);font-family:system
 </style>
 </head>
 <body>
-<div class="topbar"><span style="font-size:13px;color:var(--sub)">tl.efcc.cc/fy</span><a class="pill" href="/">← 返回工具站</a></div>
+<div class="topbar"><div class="topbar-in"><a class="brand2" href="/"><span class="lamp2"></span>欢乐工具站</a><a class="pill" href="/">← 返回工具站</a></div></div>
 <div class="hero"><h1>欢乐翻译</h1><p>多语言互译 · 自动识别 · 语音朗读</p></div>
 <div class="wrap">
 
