@@ -11,10 +11,10 @@
 body{background:var(--page);min-height:100vh;color:var(--ink);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
 a{color:var(--blue);text-decoration:none}
 .wrap{max-width:980px;margin:0 auto;padding:0 18px}
-.topbar{position:sticky;top:0;z-index:9;background:rgba(233,239,247,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar{position:sticky;top:0;z-index:9;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .topbar .wrap{display:flex;align-items:center;justify-content:space-between;height:52px}
-.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:16px;color:var(--navy)}
-.brand .logo{width:28px;height:28px;border-radius:8px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:15.5px;color:var(--navy);letter-spacing:1.5px}
+.brand .lamp{width:9px;height:9px;border-radius:50%;background:#E34B4B;box-shadow:0 0 10px 2px rgba(227,75,75,.7);flex:none}
 .topbar nav a{color:var(--sub);font-size:14px;font-weight:600;margin-left:16px}
 .topbar nav a:hover{color:var(--navy)}
 .hero{padding:30px 0 20px;text-align:center}
@@ -86,7 +86,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
 </head>
 <body>
 <div class="topbar"><div class="wrap">
-  <div class="brand"><span class="logo">图</span>图片转 WebP</div>
+  <a class="brand" href="/" style="text-decoration:none"><span class="lamp"></span>欢乐工具站</a>
   <nav><a class="pill" href="/">← 返回工具站</a></nav>
 </div></div>
 
