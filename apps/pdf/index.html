@@ -24,8 +24,14 @@ body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:#f0f2f5;m
 .mode .mi{font-size:26px}
 .mode .mt{font-size:15px;font-weight:700;margin-top:5px}
 .mode .md{font-size:12.5px;color:var(--sub);margin-top:2px}
-.mode.on{border-color:var(--gold);background:linear-gradient(180deg,rgba(232,188,79,.13),rgba(232,188,79,.04));box-shadow:0 0 0 1px var(--gold) inset}
-.mode.on .mt{color:var(--gold)}
+.mode{position:relative}
+.mode.on{border-color:#C9A227;background:linear-gradient(135deg,#C9A227,#E8BC4F);box-shadow:0 4px 14px rgba(201,162,39,.35)}
+.mode.on .mt{color:#fff}
+.mode.on .md{color:rgba(255,255,255,.9)}
+.mnum{position:absolute;top:6px;right:9px;font-size:11.5px;font-weight:700;color:#B0B7C0;user-select:none}
+.mode.on .mnum{color:rgba(255,255,255,.85)}
+.step{font-size:13.5px;font-weight:700;color:#1B4A7A;margin:16px 2px 9px;user-select:none}
+.step small{font-size:12px;font-weight:400;color:#8A97A8;margin-left:8px}
 .drop{margin-top:16px;background:rgba(232,188,79,.10);border:2px solid var(--gold);border-radius:15px;padding:34px 16px;text-align:center;cursor:pointer;transition:.15s;box-shadow:0 3px 16px rgba(232,188,79,.15)}
 .drop:hover,.drop.over{background:rgba(232,188,79,.18);transform:translateY(-1px);box-shadow:0 6px 22px rgba(232,188,79,.25)}
 .drop .dt{font-size:23px;font-weight:700;color:var(--ink)}
@@ -65,8 +71,10 @@ input[type=file]{display:none}
     <p>PDF 转 Word / Excel，图片与 PDF 互换，建议 50MB 以内</p>
   </div>
 
+  <div class="step">第一步 · 选择功能<small>点下面的卡片挑一个要用的转换</small></div>
   <div class="modes" id="modes"></div>
 
+  <div class="step">第二步 · 选择文件<small>可以多次选择，清单确认无误再转</small></div>
   <div class="drop" id="drop">
     <div class="dt" id="dropTitle">点击去选择文件</div>
     <div class="dd" id="dropDesc">PDF → Word · 提取文字生成 .docx</div>
@@ -81,6 +89,7 @@ input[type=file]{display:none}
     <div id="qitems" style="max-height:180px;overflow-y:auto"></div>
   </div>
   <div id="startWrap" style="display:none;margin-top:12px">
+    <div class="step">第三步 · 开始转换</div>
     <button id="startBtn" style="width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#C9A227,#E8BC4F);color:#16233b;font-size:17px;font-weight:800;cursor:pointer;letter-spacing:2px;box-shadow:0 4px 14px rgba(201,162,39,.35)">🚀 开始转换</button>
     <div style="font-size:12.5px;color:#8A97A8;margin-top:6px">确认清单无误后点开始转换；可多次点击上方虚线框继续添加</div>
   </div>
@@ -202,10 +211,10 @@ async function prefetch(url, label){
   }
 }
 const modesEl = $('modes');
-MODES.forEach(m => {
+MODES.forEach((m, mi) => {
   const d = document.createElement('div');
   d.className = 'mode' + (m.id===mode?' on':'');
-  d.innerHTML = `<div class="mi">${m.icon}</div><div class="mt">${m.title}</div><div class="md">${m.desc}</div>`;
+  d.innerHTML = `<span class="mnum">${mi+1}</span><div class="mi">${m.icon}</div><div class="mt">${m.title}</div><div class="md">${m.desc}</div>`;
   d.onclick = () => { if(busy) return; mode = m.id;
     document.querySelectorAll('.mode').forEach(x=>x.classList.remove('on')); d.classList.add('on');
     $('file').accept = m.accept; $('file').multiple = m.multi;
