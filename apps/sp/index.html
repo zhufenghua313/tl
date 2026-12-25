@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>视频提取器</title>
 <style>
-body{font-family:system-ui;background:#f0f4f8;margin:0;padding:16px;display:flex;flex-direction:column;align-items:center;min-height:100vh;box-sizing:border-box}
-.topbar{width:min(94vw,520px);display:flex;align-items:center;margin:4px 0 6px}
+body{font-family:system-ui;background:#f0f4f8;margin:0;padding:16px;padding-bottom:60px;display:flex;flex-direction:column;align-items:center;min-height:100vh;box-sizing:border-box} /* 底部留白60px：统计行(fixed贴底)与内容保持距离 */
+.topbar{width:min(94vw,520px);display:flex;align-items:center;margin:10px 0 44px} /* 2026-12-25 站长：内容别挤到顶，像 WebP 页留呼吸感 */
 .brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px;color:#1a4a8a;text-decoration:none;letter-spacing:1px}
 .lamp{width:9px;height:9px;border-radius:50%;background:#E34B4B;box-shadow:0 0 10px 2px rgba(227,75,75,.7);flex:none}
 .card{background:#fff;border-radius:14px;padding:24px 18px;box-shadow:0 4px 16px rgba(30,60,100,.12);width:min(94vw,520px);height:fit-content}
