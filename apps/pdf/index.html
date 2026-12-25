@@ -243,8 +243,14 @@ function renderQueue(){
   const nb = new Set(queue.map(x=>x.b)).size;
   const isImg = mode === 'img2pdf', unit = isImg ? '张' : '个';
   $('qcount').textContent = `已选 ${queue.length} ${unit}${isImg?`（${nb} 批）`:''} · 共 ${fmtSize(tot)}${queue.length>1?' · ↑↓ 可微调顺序':''}`;
-  const ab = 'color:#1B4A7A;cursor:pointer;flex:none;padding:0 5px;font-weight:700;user-select:none';
-  it.innerHTML = queue.map((x,i)=>`<div style="display:flex;align-items:center;padding:5px 2px;border-bottom:1px dashed #eee;font-size:13px;color:var(--ink)">${isImg?`<span style="flex:none;color:#8A97A8;font-size:12px;margin-right:7px">批${x.b}</span>`:''}<span style="flex:none;min-width:26px">${i+1}.</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">${x.f.name}</span><span style="flex:none;display:flex;gap:2px;align-items:center">${i>0?`<span data-mv="${i}_-1" title="上移" style="${ab}">↑</span>`:''}${i<queue.length-1?`<span data-mv="${i}_1" title="下移" style="${ab}">↓</span>`:''}<span data-rm="${i}" title="移除" style="color:#c0392b;cursor:pointer;flex:none;padding:0 5px">✕</span></span></div>`).join('');
+  /* 网格对齐：表头与数据行共用同一套列宽（手机端列宽自适应，箭头触控目标加大） */
+  const isNarrow = window.innerWidth < 640;
+  const cols = isImg ? (isNarrow ? '44px 30px minmax(0,1fr) auto' : '70px 44px minmax(0,1fr) auto') : (isNarrow ? '30px minmax(0,1fr) auto' : '44px minmax(0,1fr) auto');
+  const grid = `display:grid;grid-template-columns:${cols};gap:6px;align-items:center`;
+  const th = 'font-size:12px;color:#8A97A8;font-weight:700;user-select:none';
+  const ab = 'color:#1B4A7A;cursor:pointer;flex:none;padding:3px 8px;font-weight:700;user-select:none;font-size:15px;border-radius:6px';
+  const head = `<div style="${grid};padding:4px 2px 7px;border-bottom:1px solid #e5d9bd">${isImg?'<span style="'+th+'">选择批次</span>':''}<span style="${th}">排序</span><span style="${th}">文件名</span><span style="${th};text-align:right">排序调整</span></div>`;
+  it.innerHTML = head + queue.map((x,i)=>`<div style="${grid};padding:5px 2px;border-bottom:1px dashed #eee;font-size:13.5px;color:var(--ink)">${isImg?`<span style="color:#8A97A8;font-size:12.5px">批${x.b}</span>`:''}<span>${i+1}.</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${x.f.name}</span><span style="display:flex;gap:2px;align-items:center;justify-content:flex-end">${i>0?`<span data-mv="${i}_-1" title="上移" style="${ab}">↑</span>`:''}${i<queue.length-1?`<span data-mv="${i}_1" title="下移" style="${ab}">↓</span>`:''}<span data-rm="${i}" title="移除" style="color:#c0392b;cursor:pointer;padding:3px 8px;font-weight:700;user-select:none;font-size:15px">✕</span></span></div>`).join('');
 }
 $('qitems').onclick = e => {
   const mv = e.target.dataset.mv;
