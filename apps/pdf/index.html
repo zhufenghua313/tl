@@ -244,21 +244,30 @@ async function img2pdf(files){
   for(let i=0;i<imgs.length;i++){
     let buf = await imgs[i].arrayBuffer();
     if(imgs[i].type === 'image/jpeg'){
+      /* EXIF 方向归位（v10b 修正版）：竖拍图像素横放+EXIF 旋转标签，PDF 嵌入不认标签→横版。
+         总是按显示方向解码重绘成真像素再嵌入（v10 旧方案依赖 imageOrientation:'none' 选项，
+         该选项新版 Chrome/Edge 已移除——调用即抛错被兜底吞掉导致修复失效，故弃用对比法） */
       try{
-        /* EXIF 方向归位（2026-12-25 竖拍变横拍修复）：手机竖拍图像素横放+EXIF 旋转标记，
-           手机/电脑看图认标签→显示竖版；PDF 嵌入不认标签→按原始像素横放。
-           修法=先按"显示方向"重绘成真像素再嵌入（仅当 EXIF 确实带旋转时才重绘，无旋转图零损耗） */
-        const raw = await createImageBitmap(imgs[i], { imageOrientation: 'none' });
-        const oriented = await createImageBitmap(imgs[i], { imageOrientation: 'from-image' });
-        if(oriented.width !== raw.width || oriented.height !== raw.height){
+        const bmp = await createImageBitmap(imgs[i]);
+        const cv = document.createElement('canvas');
+        cv.width = bmp.width; cv.height = bmp.height;
+        cv.getContext('2d').drawImage(bmp, 0, 0);
+        const fixed = await new Promise(r => cv.toBlob(r, 'image/jpeg', .92));
+        if(fixed) buf = await fixed.arrayBuffer();
+        bmp.close();
+      }catch(e){
+        /* 兜底：img 元素解码（同样遵守 EXIF 显示方向） */
+        try{
+          const __u = URL.createObjectURL(imgs[i]);
+          const im = await new Promise((ok, ng) => { const x = new Image(); x.onload = () => ok(x); x.onerror = ng; x.src = __u; });
           const cv = document.createElement('canvas');
-          cv.width = oriented.width; cv.height = oriented.height;
-          cv.getContext('2d').drawImage(oriented, 0, 0);
+          cv.width = im.naturalWidth; cv.height = im.naturalHeight;
+          cv.getContext('2d').drawImage(im, 0, 0);
           const fixed = await new Promise(r => cv.toBlob(r, 'image/jpeg', .92));
-          buf = await fixed.arrayBuffer();
-        }
-        raw.close(); oriented.close();
-      }catch(e){ /* 浏览器不支持 imageOrientation 选项：原样嵌入，不影响其余功能 */ }
+          if(fixed) buf = await fixed.arrayBuffer();
+          URL.revokeObjectURL(__u);
+        }catch(e2){ /* 两路都不可用：原样嵌入 */ }
+      }
     }
     let img;
     try{ img = imgs[i].type==='image/png' ? await doc.embedPng(buf) : await doc.embedJpg(buf); }
