@@ -94,9 +94,9 @@ input[type=file]{display:none}
     <input type="file" id="editimg" accept="image/jpeg,image/png,image/webp" multiple style="display:none">
   </div>
   <div id="startWrap" style="display:none;margin-top:12px">
-    <div class="step" id="step3">第三步 · 开始转换</div>
-    <button id="startBtn" style="width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#C9A227,#E8BC4F);color:#16233b;font-size:17px;font-weight:800;cursor:pointer;letter-spacing:2px;box-shadow:0 4px 14px rgba(201,162,39,.35)">🚀 开始转换</button>
-    <div style="font-size:12.5px;color:#8A97A8;margin-top:6px">确认清单无误后点开始转换；可多次点击上方虚线框继续添加</div>
+    <div class="step" id="step3">第三步 · 开始生成</div>
+    <button id="startBtn" style="width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#C9A227,#E8BC4F);color:#16233b;font-size:17px;font-weight:800;cursor:pointer;letter-spacing:2px;box-shadow:0 4px 14px rgba(201,162,39,.35)">🚀 开始生成</button>
+    <div style="font-size:12.5px;color:#8A97A8;margin-top:6px">确认清单无误后点开始生成；可多次点击上方虚线框继续添加</div>
   </div>
 
   <div class="opts" id="opts" style="display:none">
@@ -354,9 +354,10 @@ $('editimg').onchange = async e => {
 };
 $('startBtn').onclick = async () => {
   if(busy || !queue.length) return;
-  if(mode === 'pdfedit'){ /* 修改PDF：当前清单顺序=新 PDF 页序，直接生成（站长：底下开始转换就生成） */
+  if(mode === 'pdfedit'){ /* 修改PDF：当前清单顺序=新 PDF 页序，直接生成（站长：底下开始生成就出文件） */
     if(!queue.some(x=>x.pageIdx!==undefined)){ alert('至少要保留一页原 PDF 页面'); return; }
     busy = true;
+    try{ await ensureEngine(['pdf-lib']); }catch(e){} /* 2026-12-25 站长实测：直走修改PDF没装引擎报 PDFLib is not defined */
     try{
       const src = await PDFLib.PDFDocument.load(await queue[0].pdf.arrayBuffer());
       const out = await PDFLib.PDFDocument.create();
