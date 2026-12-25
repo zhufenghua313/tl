@@ -368,6 +368,11 @@ $('startBtn').onclick = async () => {
     if(!queue.some(x=>x.pageIdx!==undefined)){ alert('至少要保留一页原 PDF 页面'); return; }
     busy = true;
     await ensureEngine(['pdflib']); /* 2026-12-25 站长实测修复：键名应为 pdflib（pdf-lib 查无此键静默失败）；不吞错 */
+    /* 生成过程亮进度区（2026-12-25 站长：和其他功能一样有进度条+文件名+下载按钮） */
+    const outName = queue.find(x=>x.pdf) ? '修改后的_' + queue.find(x=>x.pdf).pdf.name : '修改后的.pdf';
+    $('stage').style.display = 'block'; $('ptxt').classList.remove('err');
+    $('fIcon').textContent = '⚙'; $('fName').textContent = outName; $('fSize').textContent = '生成中…';
+    prog(0, '准备生成…');
     try{
       const src = await PDFLib.PDFDocument.load(await queue[0].pdf.arrayBuffer());
       const out = await PDFLib.PDFDocument.create();
@@ -377,6 +382,7 @@ $('startBtn').onclick = async () => {
       for(let k=0;k<queue.length;k++){
         const x = queue[k];
         $('qcount').textContent = `生成中… ${k+1}/${queue.length} 页`;
+        prog((k+1)/queue.length, `生成中… ${k+1}/${queue.length} 页`);
         if(x.pageIdx!==undefined){ out.addPage(copied[ci++]); continue; }
         /* 插图页：EXIF 方向归位，铺满原 PDF 页面尺寸等比居中 */
         let buf = await x.img.arrayBuffer();
@@ -396,13 +402,11 @@ $('startBtn').onclick = async () => {
         page.drawImage(img, {x:(pw-img.width*scale)/2, y:(ph-img.height*scale)/2, width:img.width*scale, height:img.height*scale});
       }
       const bytes = await out.save();
-      const name = queue.find(x=>x.pdf) ? '修改后的_' + queue.find(x=>x.pdf).pdf.name : '修改后的.pdf';
-      /* 下载区(#result)是进度区(#stage)的子元素——修改PDF流程须先亮出 stage 否则下载按钮被父级藏住（2026-12-25 站长实测：只看到文字找不到下载） */
-      $('stage').style.display = 'block'; $('ptxt').classList.remove('err');
+      /* 下载区(#result)是进度区(#stage)的子元素——stage 已在生成前亮出，save 填文件名/大小/下载按钮+进度条拉满 */
       $('fIcon').textContent = '✅';
-      save(new Blob([bytes], {type:'application/pdf'}), name, '新 PDF 已按您清单里的顺序生成；继续调整后可再次点「开始生成」覆盖下载');
-      $('qcount').textContent = '✅ 生成完毕——文件名和下载按钮在上方的绿色下载区';
-    }catch(err){ console.error(err); alert('生成失败：' + (err.message||err)); }
+      save(new Blob([bytes], {type:'application/pdf'}), outName, '新 PDF 已按您清单里的顺序生成；继续调整后可再次点「开始生成」覆盖下载');
+      $('qcount').textContent = '✅ 生成完毕——文件名和下载按钮在上方的下载区';
+    }catch(err){ console.error(err); perr('生成失败：' + (err.message||err)); alert('生成失败：' + (err.message||err)); }
     busy = false;
     return;
   }
