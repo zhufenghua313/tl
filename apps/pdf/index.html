@@ -73,6 +73,18 @@ input[type=file]{display:none}
     <input type="file" id="file">
   </div>
 
+  <div id="qlist" style="display:none;margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <span id="qcount" style="font-size:13.5px;font-weight:700;color:var(--ink)"></span>
+      <span id="qclear" style="font-size:12.5px;color:#8A97A8;cursor:pointer">全部清空</span>
+    </div>
+    <div id="qitems" style="max-height:180px;overflow-y:auto"></div>
+  </div>
+  <div id="startWrap" style="display:none;margin-top:12px">
+    <button id="startBtn" style="width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#C9A227,#E8BC4F);color:#16233b;font-size:17px;font-weight:800;cursor:pointer;letter-spacing:2px;box-shadow:0 4px 14px rgba(201,162,39,.35)">🚀 开始转换</button>
+    <div style="font-size:12.5px;color:#8A97A8;margin-top:6px">可多次点击上方虚线框继续添加，选全了再点开始转换</div>
+  </div>
+
   <div class="opts" id="opts" style="display:none">
     <span class="optl">清晰度：</span>
     <button class="opt" data-v="96">屏幕 96dpi</button>
@@ -112,6 +124,7 @@ const MODES = [
   {id:'img2pdf', icon:'🖼', title:'图片 → PDF', desc:'JPG/PNG 合成 PDF', accept:'image/jpeg,image/png,image/webp,image/bmp', multi:true, hint:'多张图片按文件名先后合成（01→02→03），选错顺序也会自动排对'},
 ];
 let mode = 'pdf2word', dpi = 150, busy = false;
+let queue = []; /* 图片→PDF 累积选择队列（2026-12-25 站长需求：多次选、选全再转） */
 
 const $ = id => document.getElementById(id);
 
@@ -201,8 +214,31 @@ const drop = $('drop');
 drop.onclick = () => { if(!busy) $('file').click(); };
 drop.ondragover = e => {e.preventDefault(); drop.classList.add('over')};
 drop.ondragleave = () => drop.classList.remove('over');
-drop.ondrop = e => {e.preventDefault(); drop.classList.remove('over'); if(!busy) go([...e.dataTransfer.files])};
-$('file').onchange = e => { if(e.target.files.length) go([...e.target.files]); e.target.value=''; };
+drop.ondrop = e => {e.preventDefault(); drop.classList.remove('over'); if(!busy) pickFiles([...e.dataTransfer.files])};
+$('file').onchange = e => { const fs=[...e.target.files]; e.target.value=''; if(fs.length && !busy) pickFiles(fs); };
+
+/* ===== 图片→PDF 累积选择队列 ===== */
+function pickFiles(fs){
+  if(mode !== 'img2pdf'){ go(fs); return; } /* 其他模式保持选完即转 */
+  let added = 0;
+  fs.forEach(f=>{
+    if(!/^image\//.test(f.type)) return;
+    if(queue.some(x=>x.name===f.name && x.size===f.size)) return; /* 同名同大小去重 */
+    queue.push(f); added++;
+  });
+  if(added) renderQueue(); else alert('没有新图片可添加（重复的已自动跳过）');
+}
+function renderQueue(){
+  const ql = $('qlist'), sw = $('startWrap'), it = $('qitems');
+  if(!queue.length){ ql.style.display='none'; sw.style.display='none'; return; }
+  ql.style.display='block'; sw.style.display='block';
+  const tot = queue.reduce((s,x)=>s+x.size,0);
+  $('qcount').textContent = `已选 ${queue.length} 张 · 共 ${fmtSize(tot)}`;
+  it.innerHTML = queue.map((f,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 2px;border-bottom:1px dashed #eee;font-size:13px;color:var(--ink)"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:78%">${i+1}. ${f.name}</span><span data-rm="${i}" style="color:#c0392b;cursor:pointer;flex:none;padding:0 4px">✕</span></div>`).join('');
+}
+$('qitems').onclick = e => { const i = e.target.dataset.rm; if(i===undefined) return; queue.splice(+i,1); renderQueue(); };
+$('qclear').onclick = () => { queue = []; renderQueue(); };
+$('startBtn').onclick = () => { if(!queue.length || busy) return; const files = queue.slice(); queue = []; renderQueue(); go(files); };
 
 function reset(){ $('stage').style.display='none'; $('result').style.display='none'; $('gallery').innerHTML=''; }
 function prog(p, t){ $('pfill').style.width = Math.round(p*100)+'%'; if(t!==undefined) $('ptxt').textContent = t; }
