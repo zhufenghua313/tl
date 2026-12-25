@@ -82,7 +82,7 @@ input[type=file]{display:none}
   </div>
   <div id="startWrap" style="display:none;margin-top:12px">
     <button id="startBtn" style="width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#C9A227,#E8BC4F);color:#16233b;font-size:17px;font-weight:800;cursor:pointer;letter-spacing:2px;box-shadow:0 4px 14px rgba(201,162,39,.35)">🚀 开始转换</button>
-    <div style="font-size:12.5px;color:#8A97A8;margin-top:6px">可多次点击上方虚线框继续添加，选全了再点开始转换</div>
+    <div style="font-size:12.5px;color:#8A97A8;margin-top:6px">确认清单无误后点开始转换；可多次点击上方虚线框继续添加</div>
   </div>
 
   <div class="opts" id="opts" style="display:none">
@@ -219,11 +219,15 @@ $('file').onchange = e => { const fs=[...e.target.files]; e.target.value=''; if(
 
 /* ===== 图片→PDF 累积选择队列 ===== */
 function pickFiles(fs){
-  if(mode !== 'img2pdf'){ go(fs); return; } /* 其他模式保持选完即转 */
+  /* 全模式统一"先选→看清单→点开始转换"（2026-12-25 站长定）；img2pdf 多选+批次+排序，其余单文件覆盖式 */
+  const isImg = mode === 'img2pdf';
+  const typeOk = f => isImg ? /^image\//.test(f.type) : (/^application\/pdf$/.test(f.type) || /\.pdf$/i.test(f.name));
+  const filt = fs.filter(typeOk);
+  if(!filt.length){ alert(isImg ? '没有可添加的图片文件（只收 JPG/PNG 等图片）' : '请选择 PDF 文件'); return; }
+  if(!isImg){ queue = [{f: filt[0], b: 1}]; renderQueue(); return; } /* 单文件模式：重新选=替换 */
   const before = queue.length;
   const nb = before ? Math.max(...queue.map(x=>x.b)) + 1 : 1;
-  fs.forEach(f=>{ if(/^image\//.test(f.type)) queue.push({f, b: nb}); }); /* 重名/重复文件照收（站长：同图可重复出现） */
-  if(queue.length === before){ alert('没有可添加的图片文件（只收 JPG/PNG 等图片）'); return; }
+  filt.forEach(f=>queue.push({f, b: nb})); /* 重名/重复文件照收（站长：同图可重复出现） */
   /* 新加这批的初始顺序：批内按文件名自然排序（数字感知 01→02→10，中文数字按拼音）；之后可↑↓手工微调 */
   const seg = queue.slice(before);
   seg.sort((a,b)=>a.f.name.localeCompare(b.f.name, 'zh-Hans-CN', {numeric:true}));
@@ -237,9 +241,10 @@ function renderQueue(){
   ql.style.display='block'; sw.style.display='block';
   const tot = queue.reduce((s,x)=>s+x.f.size,0);
   const nb = new Set(queue.map(x=>x.b)).size;
-  $('qcount').textContent = `已选 ${queue.length} 张（${nb} 批）· 共 ${fmtSize(tot)} · ↑↓ 可微调顺序`;
+  const isImg = mode === 'img2pdf', unit = isImg ? '张' : '个';
+  $('qcount').textContent = `已选 ${queue.length} ${unit}${isImg?`（${nb} 批）`:''} · 共 ${fmtSize(tot)}${queue.length>1?' · ↑↓ 可微调顺序':''}`;
   const ab = 'color:#1B4A7A;cursor:pointer;flex:none;padding:0 5px;font-weight:700;user-select:none';
-  it.innerHTML = queue.map((x,i)=>`<div style="display:flex;align-items:center;padding:5px 2px;border-bottom:1px dashed #eee;font-size:13px;color:var(--ink)"><span style="flex:none;color:#8A97A8;font-size:12px;margin-right:7px">批${x.b}</span><span style="flex:none;min-width:26px">${i+1}.</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">${x.f.name}</span><span style="flex:none;display:flex;gap:2px;align-items:center">${i>0?`<span data-mv="${i}_-1" title="上移" style="${ab}">↑</span>`:''}${i<queue.length-1?`<span data-mv="${i}_1" title="下移" style="${ab}">↓</span>`:''}<span data-rm="${i}" title="移除" style="color:#c0392b;cursor:pointer;flex:none;padding:0 5px">✕</span></span></div>`).join('');
+  it.innerHTML = queue.map((x,i)=>`<div style="display:flex;align-items:center;padding:5px 2px;border-bottom:1px dashed #eee;font-size:13px;color:var(--ink)">${isImg?`<span style="flex:none;color:#8A97A8;font-size:12px;margin-right:7px">批${x.b}</span>`:''}<span style="flex:none;min-width:26px">${i+1}.</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">${x.f.name}</span><span style="flex:none;display:flex;gap:2px;align-items:center">${i>0?`<span data-mv="${i}_-1" title="上移" style="${ab}">↑</span>`:''}${i<queue.length-1?`<span data-mv="${i}_1" title="下移" style="${ab}">↓</span>`:''}<span data-rm="${i}" title="移除" style="color:#c0392b;cursor:pointer;flex:none;padding:0 5px">✕</span></span></div>`).join('');
 }
 $('qitems').onclick = e => {
   const mv = e.target.dataset.mv;
