@@ -289,7 +289,7 @@ function renderQueue(){
   ql.style.display='block'; sw.style.display='block';
   const isImg = mode === 'img2pdf', isNarrow = window.innerWidth < 640;
   let cnt = '';
-  if(isPdf){ cnt = `已选 ${queue.length} 页 · 原 PDF ${fmtSize(queue[0].pdf.size)}${queue.length>1?' · ↑↓ 调顺序 ✕ 删页 ➕ 插图':''}`; }
+  if(isPdf){ const srcPdf = queue.find(x=>x.pdf); cnt = `已选 ${queue.length} 页 · 原 PDF ${fmtSize(srcPdf.pdf.size)}${queue.length>1?' · ↑↓ 调顺序 ✕ 删页 ➕ 插图':''}`; } /* 2026-12-25 站长实测：插图移到首位后 queue[0].pdf 不存在致渲染崩（清单假装没动），改 find */
   else{
     const tot = queue.reduce((s,x)=>s+x.f.size,0);
     const nb = new Set(queue.map(x=>x.b)).size;
@@ -374,7 +374,7 @@ $('startBtn').onclick = async () => {
     $('fIcon').textContent = '⚙'; $('fName').textContent = outName; $('fSize').textContent = '生成中…';
     prog(0, '准备生成…');
     try{
-      const src = await PDFLib.PDFDocument.load(await queue[0].pdf.arrayBuffer());
+      const src = await PDFLib.PDFDocument.load(await queue.find(x=>x.pdf).pdf.arrayBuffer()); /* 同上：源PDF条目未必在首位 */
       const out = await PDFLib.PDFDocument.create();
       const pageIdx = queue.filter(x=>x.pageIdx!==undefined).map(x=>x.pageIdx);
       const copied = await out.copyPages(src, pageIdx);
