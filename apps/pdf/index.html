@@ -328,12 +328,26 @@ $('qitems').onclick = e => {
 };
 $('qclear').onclick = () => { queue = []; renderQueue(); };
 $('editAddImg').onclick = () => { editInsertAt = queue.length; $('editimg').click(); };
-$('editimg').onchange = e => {
+$('editimg').onchange = async e => {
   const fs = [...e.target.files].filter(f=>/^image\//.test(f.type)); e.target.value='';
   if(!fs.length || editInsertAt < 0) return;
   fs.sort((a,b)=>a.name.localeCompare(b.name, 'zh-Hans-CN', {numeric:true}));
   const base = queue.find(x=>x.pageIdx!==undefined) || editBase || {w:595.28, h:841.89};
-  fs.forEach(f=>{ queue.splice(editInsertAt, 0, {img: f, w: base.w, h: base.h, b: 1}); editInsertAt++; });
+  /* 插入时立即生成缩略图（2026-12-25 站长实测：不能只放🖼占位框），EXIF 方向归位，规格同 PDF 页缩略图 */
+  for(const f of fs){
+    let thumb = null;
+    try{
+      const bmp = await createImageBitmap(f, {imageOrientation:'from-image'});
+      const sc = Math.min(96/bmp.width, 96/bmp.height, 1);
+      const cv = document.createElement('canvas');
+      cv.width = Math.max(1, Math.round(bmp.width*sc)); cv.height = Math.max(1, Math.round(bmp.height*sc));
+      cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+      thumb = cv.toDataURL('image/jpeg', .6);
+      bmp.close();
+    }catch(e){}
+    queue.splice(editInsertAt, 0, {img: f, thumb, w: base.w, h: base.h, b: 1});
+    editInsertAt++;
+  }
   editInsertAt = -1;
   renderQueue();
 };
