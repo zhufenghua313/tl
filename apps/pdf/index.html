@@ -124,7 +124,7 @@ const MODES = [
   {id:'img2pdf', icon:'🖼', title:'图片 → PDF', desc:'JPG/PNG 合成 PDF', accept:'image/jpeg,image/png,image/webp,image/bmp', multi:true, hint:'多张图片按文件名先后合成（01→02→03），选错顺序也会自动排对'},
 ];
 let mode = 'pdf2word', dpi = 150, busy = false;
-let queue = []; /* 图片→PDF 累积选择队列（批次结构：queue=[批1,批2,…]，批次顺序=添加顺序铁定不动，批内按文件名排序不跨批——2026-12-25 站长定） */
+let queue = []; /* 图片→PDF 累积选择队列：[{f, b}] 扁平结构（b=来源批次号，初始序=批次序+批内文件名序，可↑↓手工微调——2026-12-25 站长定）；重名/重复文件允许重复加入 */
 
 const $ = id => document.getElementById(id);
 
@@ -220,41 +220,35 @@ $('file').onchange = e => { const fs=[...e.target.files]; e.target.value=''; if(
 /* ===== 图片→PDF 累积选择队列 ===== */
 function pickFiles(fs){
   if(mode !== 'img2pdf'){ go(fs); return; } /* 其他模式保持选完即转 */
-  const batch = [];
-  fs.forEach(f=>{
-    if(!/^image\//.test(f.type)) return;
-    if(queue.some(b=>b.some(x=>x.name===f.name && x.size===f.size))) return; /* 同名同大小去重 */
-    batch.push(f);
-  });
-  if(!batch.length){ alert('没有新图片可添加（重复的已自动跳过）'); return; }
-  /* 批内按文件名自然排序（数字感知：01→02→10，中文数字按拼音）——只在本批内排，绝不跨批混排 */
-  batch.sort((a,b)=>a.name.localeCompare(b.name, 'zh-Hans-CN', {numeric:true}));
-  queue.push(batch);
+  const before = queue.length;
+  const nb = before ? Math.max(...queue.map(x=>x.b)) + 1 : 1;
+  fs.forEach(f=>{ if(/^image\//.test(f.type)) queue.push({f, b: nb}); }); /* 重名/重复文件照收（站长：同图可重复出现） */
+  if(queue.length === before){ alert('没有可添加的图片文件（只收 JPG/PNG 等图片）'); return; }
+  /* 新加这批的初始顺序：批内按文件名自然排序（数字感知 01→02→10，中文数字按拼音）；之后可↑↓手工微调 */
+  const seg = queue.slice(before);
+  seg.sort((a,b)=>a.f.name.localeCompare(b.f.name, 'zh-Hans-CN', {numeric:true}));
+  queue.length = before;
+  queue.push(...seg);
   renderQueue();
 }
 function renderQueue(){
   const ql = $('qlist'), sw = $('startWrap'), it = $('qitems');
-  const cnt = queue.reduce((s,b)=>s+b.length,0);
-  if(!cnt){ ql.style.display='none'; sw.style.display='none'; return; }
+  if(!queue.length){ ql.style.display='none'; sw.style.display='none'; return; }
   ql.style.display='block'; sw.style.display='block';
-  const tot = queue.reduce((s,b)=>s+b.reduce((n,x)=>n+x.size,0),0);
-  $('qcount').textContent = `已选 ${cnt} 张（${queue.length} 批）· 共 ${fmtSize(tot)}`;
-  let html = ''; let n = 0;
-  queue.forEach((b,bi)=>{
-    html += `<div style="font-size:12px;color:#8A97A8;margin:${bi?'7px':'2px'} 0 2px;font-weight:700">第 ${bi+1} 批 · ${b.length} 张</div>`;
-    html += b.map((f,j)=>{ n++; return `<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 2px;border-bottom:1px dashed #eee;font-size:13px;color:var(--ink)"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:78%">${n}. ${f.name}</span><span data-rm="${bi}_${j}" style="color:#c0392b;cursor:pointer;flex:none;padding:0 4px">✕</span></div>`; }).join('');
-  });
-  it.innerHTML = html;
+  const tot = queue.reduce((s,x)=>s+x.f.size,0);
+  const nb = new Set(queue.map(x=>x.b)).size;
+  $('qcount').textContent = `已选 ${queue.length} 张（${nb} 批）· 共 ${fmtSize(tot)} · ↑↓ 可微调顺序`;
+  const ab = 'color:#1B4A7A;cursor:pointer;flex:none;padding:0 5px;font-weight:700;user-select:none';
+  it.innerHTML = queue.map((x,i)=>`<div style="display:flex;align-items:center;padding:5px 2px;border-bottom:1px dashed #eee;font-size:13px;color:var(--ink)"><span style="flex:none;color:#8A97A8;font-size:12px;margin-right:7px">批${x.b}</span><span style="flex:none;min-width:26px">${i+1}.</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">${x.f.name}</span><span style="flex:none;display:flex;gap:2px;align-items:center">${i>0?`<span data-mv="${i}_-1" title="上移" style="${ab}">↑</span>`:''}${i<queue.length-1?`<span data-mv="${i}_1" title="下移" style="${ab}">↓</span>`:''}<span data-rm="${i}" title="移除" style="color:#c0392b;cursor:pointer;flex:none;padding:0 5px">✕</span></span></div>`).join('');
 }
 $('qitems').onclick = e => {
-  const t = e.target.dataset.rm; if(t===undefined) return;
-  const [bi, fi] = t.split('_').map(Number);
-  queue[bi].splice(fi,1);
-  if(!queue[bi].length) queue.splice(bi,1); /* 批删空了连批一起撤 */
-  renderQueue();
+  const mv = e.target.dataset.mv;
+  if(mv !== undefined){ const [i,d] = mv.split('_').map(Number); const j=i+d; if(j<0||j>=queue.length) return; [queue[i],queue[j]]=[queue[j],queue[i]]; renderQueue(); return; }
+  const rm = e.target.dataset.rm;
+  if(rm !== undefined){ queue.splice(+rm,1); renderQueue(); }
 };
 $('qclear').onclick = () => { queue = []; renderQueue(); };
-$('startBtn').onclick = () => { if(busy) return; const files = queue.flat(); /* 按批次顺序拼接=最终页序 */ if(!files.length) return; queue = []; renderQueue(); go(files); };
+$('startBtn').onclick = () => { if(busy || !queue.length) return; const files = queue.map(x=>x.f); /* 当前清单顺序=最终页序 */ queue = []; renderQueue(); go(files); };
 
 function reset(){ $('stage').style.display='none'; $('result').style.display='none'; $('gallery').innerHTML=''; }
 function prog(p, t){ $('pfill').style.width = Math.round(p*100)+'%'; if(t!==undefined) $('ptxt').textContent = t; }
