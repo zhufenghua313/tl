@@ -22,8 +22,9 @@
   .brand{display:flex;align-items:center;gap:10px;color:#fff;}
   .brand .lamp{width:9px;height:9px;border-radius:50%;background:#E34B4B;box-shadow:0 0 10px 2px rgba(227,75,75,.85);animation:breath 2.6s ease-in-out infinite;}
   @keyframes breath{0%,100%{opacity:1;box-shadow:0 0 10px 2px rgba(227,75,75,.85);}50%{opacity:.45;box-shadow:0 0 4px 1px rgba(227,75,75,.4);}}
-  .brand b{font-size:17px;letter-spacing:2px;font-weight:600;}
-  .brand span{font-size:12px;color:var(--goldL);letter-spacing:1px;padding-top:2px;}
+  .brand-t{display:flex;flex-direction:column;gap:1px;}
+  .brand b{font-size:16px;letter-spacing:2px;font-weight:600;line-height:1.25;}
+  .brand span{font-size:11px;color:var(--goldL);letter-spacing:1px;}
   .nav-links{display:flex;gap:6px;}
   .nav-links a{color:#C7CEDC;font-size:13px;padding:6px 12px;border-radius:8px;transition:.2s;}
   .nav-links a:hover{color:var(--goldXL);background:rgba(217,165,33,.12);}
@@ -95,10 +96,9 @@
   .d1{animation-delay:.08s}.d2{animation-delay:.2s}.d3{animation-delay:.32s}
 
   @media (max-width:640px){
-    .nav-in{flex-wrap:wrap;row-gap:0;}
-    .nav-links{display:flex;flex-wrap:nowrap;overflow-x:auto;width:100%;padding:0 2px 9px;gap:6px;scrollbar-width:none;}
-    .nav-links::-webkit-scrollbar{display:none;}
-    .nav-links a{font-size:12px;padding:4px 11px;border:1px solid rgba(232,188,79,.38);border-radius:99px;white-space:nowrap;flex:none;background:rgba(232,188,79,.08);}
+    .nav-in{padding-top:10px;padding-bottom:10px;}
+    .nav-links{gap:2px;}
+    .nav-links a{font-size:11.5px;padding:5px 7px;}
     .hero-in{padding:56px 18px 50px;}
     main{padding:36px 16px 46px;}
   }
@@ -110,8 +110,7 @@
   <div class="nav-in">
     <a class="brand" href="/">
       <span class="lamp"></span>
-      <b>欢乐工具站</b>
-      <span>tl.efcc.cc</span>
+      <span class="brand-t"><b>欢乐工具站</b><span>tl.efcc.cc</span></span>
     </a>
     <div class="nav-links">
       <!--NAV:START--><a href="https://efcc.cc" target="_blank">欢乐影视</a>
