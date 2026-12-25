@@ -109,7 +109,7 @@ const MODES = [
   {id:'pdf2word', icon:'📄', title:'PDF → Word', desc:'提取文字生成 .docx', accept:'application/pdf', multi:false, hint:'文字型直接提取（混搭 PDF 的位图插图自动回插）；照片型自动改走认字（约八九成准请校对，想更准用 Word 2013+ 直接打开 PDF 或 WPS「PDF 转 Word」；首次认字需下模型约20MB）'},
   {id:'pdf2excel', icon:'📈', title:'PDF → Excel', desc:'提取表格生成 .xlsx', accept:'application/pdf', multi:false, hint:'文本型直接提取；照片型自动改走认字拼表（约七八成准请校对，想更准用 WPS「图片转表格」/Excel 365「来自图片的数据」）'},
   {id:'pdf2img', icon:'📷', title:'PDF → 图片', desc:'每页一张 JPG', accept:'application/pdf', multi:false, hint:'每页导出一张 JPG，多页自动打成 ZIP'},
-  {id:'img2pdf', icon:'🖼', title:'图片 → PDF', desc:'JPG/PNG 合成 PDF', accept:'image/jpeg,image/png,image/webp,image/bmp', multi:true, hint:'多张图片按顺序合成一个 PDF'},
+  {id:'img2pdf', icon:'🖼', title:'图片 → PDF', desc:'JPG/PNG 合成 PDF', accept:'image/jpeg,image/png,image/webp,image/bmp', multi:true, hint:'多张图片按文件名先后合成（01→02→03），选错顺序也会自动排对'},
 ];
 let mode = 'pdf2word', dpi = 150, busy = false;
 
@@ -240,6 +240,8 @@ async function img2pdf(files){
   prog(.1, '读取图片…');
   const imgs = files.filter(f=>/^image\//.test(f.type));
   if(!imgs.length) throw new Error('请选择图片文件（JPG / PNG）');
+  /* 多张图按文件名自然排序（数字感知：01→02→03→10，与资源管理器同款）——选错顺序也能排对 */
+  imgs.sort((a,b)=>a.name.localeCompare(b.name, 'zh-Hans-CN', {numeric:true}));
   const doc = await PDFLib.PDFDocument.create();
   for(let i=0;i<imgs.length;i++){
     let buf = await imgs[i].arrayBuffer();
