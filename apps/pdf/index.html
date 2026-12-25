@@ -395,7 +395,7 @@ $('startBtn').onclick = async () => {
           if(fixed) buf = await fixed.arrayBuffer();
           bmp.close();
         }catch(e){}
-        const img = await out.embedJpg(buf);
+        const img = (buf[0]===0x89 && buf[1]===0x50) ? await out.embedPng(buf) : await out.embedJpg(buf); /* 2026-12-25 浏览器实测：插 PNG 图直接 embedJpg 崩（SOI not found），按魔数分派（img2pdf 早已如此） */
         const pw = x.w || 595.28, ph = x.h || 841.89;
         const page = out.addPage([pw, ph]);
         const scale = Math.min(pw/img.width, ph/img.height);
