@@ -90,7 +90,9 @@
   .d1{animation-delay:.08s}.d2{animation-delay:.2s}.d3{animation-delay:.32s}
 
   @media (max-width:640px){
-    .nav-links{display:none;}
+    .nav-in{flex-wrap:wrap;row-gap:2px;}
+    .nav-links{display:flex;flex-wrap:wrap;justify-content:center;width:100%;padding-bottom:6px;}
+    .nav-links a{font-size:12px;padding:5px 7px;}
     .hero-in{padding:56px 18px 50px;}
     main{padding:36px 16px 46px;}
   }
