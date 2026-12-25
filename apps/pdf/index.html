@@ -306,7 +306,7 @@ function renderQueue(){
   const h1 = isPdf ? '缩略图' : (isImg?'选择批次':'');
   const h3 = isPdf ? '页面' : '文件名';
   /* 表头 sticky 钉住（2026-12-25 站长：一滚动标题就看不到）；标题与数据列同位对齐：首列居中、调整列右对齐 */
-  const head = `<div style="${grid};padding:4px 2px 7px;border-bottom:1px solid #e5d9bd;position:sticky;top:0;background:#fff;z-index:2"><span style="${th};${(isPdf||isImg)?'text-align:center;':''}">${h1}</span><span style="${th}">排序</span><span style="${th}">${h3}</span><span style="${th};text-align:right;padding-right:8px">编排</span></div>`; /* padding-right:8px 对齐✕按钮内边距（2026-12-25 站长：正对箭头） */
+  const head = `<div style="${grid};padding:4px 2px 7px;border-bottom:1px solid #e5d9bd;position:sticky;top:0;background:#fff;z-index:2"><span style="${th};${(isPdf||isImg)?'text-align:center;':''}">${h1}</span><span style="${th}">排序</span><span style="${th}">${h3}</span><span style="${th};text-align:center">编排</span></div>`; /* 列宽=箭头组宽，居中即正对箭头组中心（2026-12-25 站长实测） */
   it.innerHTML = head + queue.map((x,i)=>{
     let c1, c3;
     if(isPdf){
@@ -315,7 +315,7 @@ function renderQueue(){
         : `<div style="width:${isNarrow?60:80}px;height:${isNarrow?44:56}px;background:rgba(232,188,79,.15);border:1px dashed var(--gold);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:${isNarrow?22:28}px">🖼</div>`;
       c3 = x.pageIdx!==undefined ? `原第 ${x.pageIdx+1} 页` : '<span style="color:#c9a227">● 新插图页</span>';
     } else { c1 = isImg?`<span style="color:#8A97A8;font-size:12.5px">批${x.b}</span>`:''; c3 = x.f.name; }
-    return `<div style="${grid};padding:5px 2px;border-bottom:1px dashed #eee;font-size:13.5px;color:var(--ink)"><span style="display:flex;justify-content:center;align-items:center">${c1}</span><span>${i+1}.</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c3}</span><span style="display:flex;gap:2px;align-items:center;justify-content:flex-end">${i>0?`<span data-mv="${i}_-1" title="上移" style="${ab}">↑</span>`:''}${i<queue.length-1?`<span data-mv="${i}_1" title="下移" style="${ab}">↓</span>`:''}${isPdf?`<span data-eins="${i}" title="在此页后插入图片" style="color:#c9a227;cursor:pointer;padding:3px 8px;font-weight:700;user-select:none;font-size:15px">➕</span>`:''}<span data-rm="${i}" title="移除" style="color:#c0392b;cursor:pointer;padding:3px 8px;font-weight:700;user-select:none;font-size:15px">✕</span></span></div>`;
+    return `<div style="${grid};padding:5px 2px;border-bottom:1px dashed #eee;font-size:13.5px;color:var(--ink)"><span style="display:flex;justify-content:center;align-items:center">${c1}</span><span>${i+1}.</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c3}</span><span style="display:flex;gap:2px;align-items:center;justify-content:flex-end">${i>0?`<span data-mv="${i}_-1" title="上移" style="${ab}">↑</span>`:''}${i<queue.length-1?`<span data-mv="${i}_1" title="下移" style="${ab}">↓</span>`:''}${(isPdf||isImg)?`<span data-eins="${i}" title="在此处插入图片" style="color:#c9a227;cursor:pointer;padding:3px 8px;font-weight:700;user-select:none;font-size:15px">➕</span>`:''}<span data-rm="${i}" title="移除" style="color:#c0392b;cursor:pointer;padding:3px 8px;font-weight:700;user-select:none;font-size:15px">✕</span></span></div>`;
   }).join('');
 }
 let editInsertAt = -1;
@@ -333,6 +333,11 @@ $('editimg').onchange = async e => {
   const fs = [...e.target.files].filter(f=>/^image\//.test(f.type)); e.target.value='';
   if(!fs.length || editInsertAt < 0) return;
   fs.sort((a,b)=>a.name.localeCompare(b.name, 'zh-Hans-CN', {numeric:true}));
+  if(mode === 'img2pdf'){ /* 图片→PDF：➕=当普通图片条目插入，批号沿用插入点前一条 */
+    const b = (editInsertAt > 0 && queue[editInsertAt-1]) ? queue[editInsertAt-1].b : 1;
+    fs.forEach(f=>{ queue.splice(editInsertAt, 0, {f, b}); editInsertAt++; });
+    editInsertAt = -1; renderQueue(); return;
+  }
   const base = queue.find(x=>x.pageIdx!==undefined) || editBase || {w:595.28, h:841.89};
   /* 插入时立即生成缩略图（2026-12-25 站长实测：不能只放🖼占位框），EXIF 方向归位，规格同 PDF 页缩略图 */
   for(const f of fs){
@@ -357,7 +362,7 @@ $('startBtn').onclick = async () => {
   if(mode === 'pdfedit'){ /* 修改PDF：当前清单顺序=新 PDF 页序，直接生成（站长：底下开始生成就出文件） */
     if(!queue.some(x=>x.pageIdx!==undefined)){ alert('至少要保留一页原 PDF 页面'); return; }
     busy = true;
-    try{ await ensureEngine(['pdf-lib']); }catch(e){} /* 2026-12-25 站长实测：直走修改PDF没装引擎报 PDFLib is not defined */
+    await ensureEngine(['pdflib']); /* 2026-12-25 站长实测修复：键名应为 pdflib（pdf-lib 查无此键静默失败）；不吞错 */
     try{
       const src = await PDFLib.PDFDocument.load(await queue[0].pdf.arrayBuffer());
       const out = await PDFLib.PDFDocument.create();
