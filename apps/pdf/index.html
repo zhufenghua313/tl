@@ -107,6 +107,16 @@ input[type=file]{display:none}
       <a class="dlbtn" id="dlbtn" download>⬇ 下载结果</a>
       <div class="rhint" id="rhint"></div>
     </div>
+    <div id="editbox" style="display:none">
+      <div id="editops" style="display:flex;gap:10px;margin:12px 0 6px;flex-wrap:wrap;justify-content:center">
+        <button id="editAddImg" style="padding:10px 18px;border:1px solid var(--gold);border-radius:10px;background:rgba(232,188,79,.12);color:#8a6d1a;font-size:14px;font-weight:700;cursor:pointer">➕ 末尾追加图片页</button>
+        <button id="editBuild" style="padding:10px 22px;border:none;border-radius:10px;background:linear-gradient(135deg,#C9A227,#E8BC4F);color:#16233b;font-size:14px;font-weight:800;cursor:pointer;letter-spacing:1px">💾 生成新 PDF</button>
+        <button id="editQuit" style="padding:10px 14px;border:1px solid #c0392b;border-radius:10px;background:#fff;color:#c0392b;font-size:13px;cursor:pointer">放弃编辑</button>
+      </div>
+      <div style="font-size:12.5px;color:#8A97A8;text-align:center;margin-bottom:8px">↑↓ 调顺序 · ✕ 删页 · ➕ 在该页后插入图片页</div>
+      <div id="editlist"></div>
+      <input type="file" id="editimg" accept="image/jpeg,image/png,image/webp" multiple style="display:none">
+    </div>
   </div>
 
   <footer>
@@ -121,6 +131,7 @@ const MODES = [
   {id:'pdf2word', icon:'📄', title:'PDF → Word', desc:'提取文字生成 .docx', accept:'application/pdf', multi:false, hint:'文字型直接提取（混搭 PDF 的位图插图自动回插）；照片型自动改走认字（约八九成准请校对，想更准用 Word 2013+ 直接打开 PDF 或 WPS「PDF 转 Word」；首次认字需下模型约20MB）'},
   {id:'pdf2excel', icon:'📈', title:'PDF → Excel', desc:'提取表格生成 .xlsx', accept:'application/pdf', multi:false, hint:'文本型直接提取；照片型自动改走认字拼表（约七八成准请校对，想更准用 WPS「图片转表格」/Excel 365「来自图片的数据」）'},
   {id:'pdf2img', icon:'📷', title:'PDF → 图片', desc:'每页一张 JPG', accept:'application/pdf', multi:false, hint:'每页导出一张 JPG，多页自动打成 ZIP'},
+  {id:'pdfedit', icon:'🛠', title:'修改 PDF', desc:'调页序/删页/插图片', accept:'application/pdf', multi:false, hint:'打开 PDF 显示每页缩略图：↑↓调顺序、✕删页、➕插图片页，生成新 PDF（原文件不动）'},
   {id:'img2pdf', icon:'🖼', title:'图片 → PDF', desc:'JPG/PNG 合成 PDF', accept:'image/jpeg,image/png,image/webp,image/bmp', multi:true, hint:'多张图片按文件名先后合成（01→02→03），选错顺序也会自动排对'},
 ];
 let mode = 'pdf2word', dpi = 150, busy = false;
@@ -287,9 +298,113 @@ async function go(files){
     else if(mode==='pdf2img') await pdf2img(f);
     else if(mode==='pdf2word') await pdf2word(f);
     else if(mode==='pdf2excel') await pdf2excel(f);
+    else if(mode==='pdfedit') await pdfedit(f);
   }catch(err){ console.error(err); perr('转换失败：' + (err.message||err)); }
   busy = false;
 }
+
+/* ===== 0. 修改 PDF（2026-12-25 新增：调页序/删页/插图片页 → 生成新 PDF） ===== */
+let editFile = null, editSeq = [], editInsertAt = -1;
+async function pdfedit(f){
+  await ensureEngine(['pdfjs','worker']);
+  prog(.05, '读取 PDF…');
+  editFile = f; editSeq = []; editInsertAt = -1;
+  const pdf = await pdfjsLib.getDocument({data: await f.arrayBuffer()}).promise;
+  const n = pdf.numPages;
+  if(n > 100) throw new Error('页数太多（'+n+' 页，上限 100），请分批处理');
+  $('editbox').style.display = 'block'; $('result').style.display = 'none';
+  const gridCols = (window.innerWidth < 640) ? '64px 34px minmax(0,1fr) auto' : '86px 44px minmax(0,1fr) auto';
+  const grid = `display:grid;grid-template-columns:${gridCols};gap:6px;align-items:center`;
+  for(let i=1;i<=n;i++){
+    prog(.05 + .8*i/n, `渲染第 ${i}/${n} 页缩略图…`);
+    const page = await pdf.getPage(i);
+    const vp1 = page.getViewport({scale:1});
+    const sc = Math.min(96/vp1.width, 96/vp1.height, 1);
+    const vp = page.getViewport({scale:sc});
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+    await page.render({canvasContext: cv.getContext('2d'), viewport: vp}).promise;
+    editSeq.push({t:'page', idx:i-1, thumb: cv.toDataURL('image/jpeg', .6), w:vp1.width, h:vp1.height});
+    renderEdit();
+  }
+  prog(1, `共 ${n} 页，编辑好了点"生成新 PDF"`);
+  $('ptxt').textContent = `共 ${n} 页 · ↑↓ 调顺序、✕ 删页、➕ 插图片页，好了点"生成新 PDF"`;
+}
+function renderEdit(){
+  const el = $('editlist');
+  const isNarrow = window.innerWidth < 640;
+  const gridCols = isNarrow ? '64px 34px minmax(0,1fr) auto' : '86px 44px minmax(0,1fr) auto';
+  const grid = `display:grid;grid-template-columns:${gridCols};gap:6px;align-items:center`;
+  const th = 'font-size:12px;color:#8A97A8;font-weight:700;user-select:none';
+  const ab = 'color:#1B4A7A;cursor:pointer;padding:3px 8px;font-weight:700;user-select:none;font-size:15px;border-radius:6px';
+  let html = `<div style="${grid};padding:4px 2px 7px;border-bottom:1px solid #e5d9bd"><span style="${th}">页面</span><span style="${th}">序号</span><span style="${th}">内容</span><span style="${th};text-align:right">调整</span></div>`;
+  html += editSeq.map((x,i)=>{
+    const thumb = x.t==='page'
+      ? `<img src="${x.thumb}" style="max-width:100%;max-height:${isNarrow?56:76}px;border:1px solid #e5d9bd;border-radius:4px;display:block">`
+      : `<div style="width:${isNarrow?60:80}px;height:${isNarrow?44:56}px;background:rgba(232,188,79,.15);border:1px dashed var(--gold);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:${isNarrow?22:28}px">🖼</div>`;
+    const label = x.t==='page' ? `原第 ${x.idx+1} 页` : '新插图页';
+    const dot = x.t==='page' ? '' : '<span style="color:#c9a227">● </span>';
+    return `<div style="${grid};padding:5px 2px;border-bottom:1px dashed #eee;font-size:13.5px;color:var(--ink)"><span style="display:flex;justify-content:center">${thumb}</span><span>${i+1}.</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${dot}${label}</span><span style="display:flex;gap:2px;align-items:center;justify-content:flex-end">${i>0?`<span data-em="${i}_-1" title="上移" style="${ab}">↑</span>`:''}${i<editSeq.length-1?`<span data-em="${i}_1" title="下移" style="${ab}">↓</span>`:''}<span data-eins="${i}" title="在此页后插入图片" style="color:#c9a227;cursor:pointer;padding:3px 8px;font-weight:700;user-select:none;font-size:15px">➕</span><span data-edel="${i}" title="删除此页" style="color:#c0392b;cursor:pointer;padding:3px 8px;font-weight:700;user-select:none;font-size:15px">✕</span></span></div>`;
+  }).join('');
+  el.innerHTML = html;
+}
+$('editlist').onclick = e => {
+  const mv = e.target.dataset.em;
+  if(mv !== undefined){ const [i,d] = mv.split('_').map(Number); const j=i+d; if(j<0||j>=editSeq.length) return; [editSeq[i],editSeq[j]]=[editSeq[j],editSeq[i]]; renderEdit(); return; }
+  const ins = e.target.dataset.eins;
+  if(ins !== undefined){ editInsertAt = +ins + 1; $('editimg').click(); return; }
+  const del = e.target.dataset.edel;
+  if(del !== undefined){ editSeq.splice(+del,1); renderEdit(); }
+};
+$('editAddImg').onclick = () => { editInsertAt = editSeq.length; $('editimg').click(); };
+$('editimg').onchange = e => {
+  const fs = [...e.target.files].filter(f=>/^image\//.test(f.type)); e.target.value='';
+  if(!fs.length || editInsertAt < 0) return;
+  fs.sort((a,b)=>a.name.localeCompare(b.name, 'zh-Hans-CN', {numeric:true}));
+  const base = editSeq.find(x=>x.t==='page') || {w:595.28, h:841.89};
+  fs.forEach(f=>{ editSeq.splice(editInsertAt, 0, {t:'img', file:f, w:base.w, h:base.h}); editInsertAt++; });
+  editInsertAt = -1;
+  renderEdit();
+};
+$('editQuit').onclick = () => { reset(); $('editbox').style.display='none'; editFile=null; editSeq=[]; busy=false; $('stage').style.display='none'; };
+$('editBuild').onclick = async () => {
+  if(busy || !editSeq.length) return;
+  if(!editSeq.some(x=>x.t==='page')){ alert('至少要保留一页原 PDF 页面'); return; }
+  busy = true; prog(.02, '生成新 PDF…');
+  try{
+    const src = await PDFLib.PDFDocument.load(await editFile.arrayBuffer());
+    const out = await PDFLib.PDFDocument.create();
+    const pageIdx = editSeq.filter(x=>x.t==='page').map(x=>x.idx);
+    const copied = await out.copyPages(src, pageIdx);
+    let ci = 0;
+    for(let k=0;k<editSeq.length;k++){
+      const x = editSeq[k];
+      prog(.1 + .8*(k+1)/editSeq.length, `组装第 ${k+1}/${editSeq.length} 页…`);
+      if(x.t==='page'){ out.addPage(copied[ci++]); continue; }
+      /* 插图页：EXIF 方向归位（同图片→PDF 逻辑），铺满原 PDF 首页尺寸等比居中 */
+      let buf = await x.file.arrayBuffer();
+      try{
+        const bmp = await createImageBitmap(x.file);
+        const cv = document.createElement('canvas');
+        cv.width = bmp.width; cv.height = bmp.height;
+        cv.getContext('2d').drawImage(bmp, 0, 0);
+        const fixed = await new Promise(r => cv.toBlob(r, 'image/jpeg', .92));
+        if(fixed) buf = await fixed.arrayBuffer();
+        bmp.close();
+      }catch(e){}
+      const img = await out.embedJpg(buf);
+      const pw = x.w || 595.28, ph = x.h || 841.89; /* 图片页沿用原 PDF 首页尺寸 */
+      const page = out.addPage([pw, ph]);
+      const scale = Math.min(pw/img.width, ph/img.height);
+      page.drawImage(img, {x:(pw-img.width*scale)/2, y:(ph-img.height*scale)/2, width:img.width*scale, height:img.height*scale});
+    }
+    prog(.95, '保存…');
+    const bytes = await out.save();
+    save(new Blob([bytes], {type:'application/pdf'}), '修改后的_' + editFile.name);
+    prog(1, '✅ 新 PDF 已生成，点下方按钮下载');
+  }catch(err){ console.error(err); perr('生成失败：' + (err.message||err)); }
+  busy = false;
+};
 
 /* ===== 1. 图片 → PDF ===== */
 async function img2pdf(files){
