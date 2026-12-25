@@ -306,7 +306,7 @@ function renderQueue(){
   const h1 = isPdf ? '缩略图' : (isImg?'选择批次':'');
   const h3 = isPdf ? '页面' : '文件名';
   /* 表头 sticky 钉住（2026-12-25 站长：一滚动标题就看不到）；标题与数据列同位对齐：首列居中、调整列右对齐 */
-  const head = `<div style="${grid};padding:4px 2px 7px;border-bottom:1px solid #e5d9bd;position:sticky;top:0;background:#fff;z-index:2"><span style="${th};${(isPdf||isImg)?'text-align:center;':''}">${h1}</span><span style="${th}">排序</span><span style="${th}">${h3}</span><span style="${th};text-align:right">调整</span></div>`;
+  const head = `<div style="${grid};padding:4px 2px 7px;border-bottom:1px solid #e5d9bd;position:sticky;top:0;background:#fff;z-index:2"><span style="${th};${(isPdf||isImg)?'text-align:center;':''}">${h1}</span><span style="${th}">排序</span><span style="${th}">${h3}</span><span style="${th};text-align:right;padding-right:8px">编排</span></div>`; /* padding-right:8px 对齐✕按钮内边距（2026-12-25 站长：正对箭头） */
   it.innerHTML = head + queue.map((x,i)=>{
     let c1, c3;
     if(isPdf){
