@@ -86,7 +86,7 @@ input[type=file]{display:none}
       <span id="qcount" style="font-size:13.5px;font-weight:700;color:var(--ink)"></span>
       <span id="qclear" style="font-size:12.5px;color:#8A97A8;cursor:pointer">全部清空</span>
     </div>
-    <div id="qitems" style="max-height:180px;overflow-y:auto"></div>
+    <div id="qitems" style="max-height:320px;overflow-y:auto"></div>
   </div>
   <div id="editAddWrap" style="display:none;margin-top:10px;text-align:center">
     <button id="editAddImg" style="padding:9px 16px;border:1px solid var(--gold);border-radius:10px;background:rgba(232,188,79,.12);color:#8a6d1a;font-size:13.5px;font-weight:700;cursor:pointer">➕ 末尾追加图片页</button>
@@ -303,9 +303,10 @@ function renderQueue(){
   const grid = `display:grid;grid-template-columns:${cols};gap:6px;align-items:center`;
   const th = 'font-size:12px;color:#8A97A8;font-weight:700;user-select:none';
   const ab = 'color:#1B4A7A;cursor:pointer;flex:none;padding:3px 8px;font-weight:700;user-select:none;font-size:15px;border-radius:6px';
-  const h1 = isPdf ? '页面' : (isImg?'选择批次':'文件');
-  const h3 = isPdf ? '内容（缩略图）' : '文件名';
-  const head = `<div style="${grid};padding:4px 2px 7px;border-bottom:1px solid #e5d9bd"><span style="${th}">${h1}</span><span style="${th}">排序</span><span style="${th}">${h3}</span><span style="${th};text-align:right">调整</span></div>`;
+  const h1 = isPdf ? '缩略图' : (isImg?'选择批次':'');
+  const h3 = isPdf ? '页面' : '文件名';
+  /* 表头 sticky 钉住（2026-12-25 站长：一滚动标题就看不到）；标题与数据列同位对齐：首列居中、调整列右对齐 */
+  const head = `<div style="${grid};padding:4px 2px 7px;border-bottom:1px solid #e5d9bd;position:sticky;top:0;background:#fff;z-index:2"><span style="${th};${(isPdf||isImg)?'text-align:center;':''}">${h1}</span><span style="${th}">排序</span><span style="${th}">${h3}</span><span style="${th};text-align:right">调整</span></div>`;
   it.innerHTML = head + queue.map((x,i)=>{
     let c1, c3;
     if(isPdf){
