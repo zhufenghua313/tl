@@ -397,8 +397,11 @@ $('startBtn').onclick = async () => {
       }
       const bytes = await out.save();
       const name = queue.find(x=>x.pdf) ? '修改后的_' + queue.find(x=>x.pdf).pdf.name : '修改后的.pdf';
-      save(new Blob([bytes], {type:'application/pdf'}), name);
-      $('qcount').textContent = '✅ 新 PDF 已生成，请下载查看';
+      /* 下载区(#result)是进度区(#stage)的子元素——修改PDF流程须先亮出 stage 否则下载按钮被父级藏住（2026-12-25 站长实测：只看到文字找不到下载） */
+      $('stage').style.display = 'block'; $('ptxt').classList.remove('err');
+      $('fIcon').textContent = '✅';
+      save(new Blob([bytes], {type:'application/pdf'}), name, '新 PDF 已按您清单里的顺序生成；继续调整后可再次点「开始生成」覆盖下载');
+      $('qcount').textContent = '✅ 生成完毕——文件名和下载按钮在上方的绿色下载区';
     }catch(err){ console.error(err); alert('生成失败：' + (err.message||err)); }
     busy = false;
     return;
