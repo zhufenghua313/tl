@@ -89,7 +89,7 @@ input[type=file]{display:none}
     <div id="qitems" style="max-height:180px;overflow-y:auto"></div>
   </div>
   <div id="startWrap" style="display:none;margin-top:12px">
-    <div class="step">第三步 · 开始转换</div>
+    <div class="step" id="step3">第三步 · 开始转换</div>
     <button id="startBtn" style="width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#C9A227,#E8BC4F);color:#16233b;font-size:17px;font-weight:800;cursor:pointer;letter-spacing:2px;box-shadow:0 4px 14px rgba(201,162,39,.35)">🚀 开始转换</button>
     <div style="font-size:12.5px;color:#8A97A8;margin-top:6px">确认清单无误后点开始转换；可多次点击上方虚线框继续添加</div>
   </div>
@@ -218,7 +218,11 @@ MODES.forEach((m, mi) => {
   d.onclick = () => { if(busy) return; mode = m.id;
     document.querySelectorAll('.mode').forEach(x=>x.classList.remove('on')); d.classList.add('on');
     $('file').accept = m.accept; $('file').multiple = m.multi;
-    $('dropDesc').textContent = m.title + ' · ' + m.hint; reset(); };
+    $('dropDesc').textContent = m.title + ' · ' + m.hint; reset();
+    /* 修改PDF 是"编辑"不是"转换"——按钮/标题语义随模式走（2026-12-25 站长实测卡在这，不再叫开始转换） */
+    const isEdit = m.id === 'pdfedit';
+    $('step3').textContent = isEdit ? '第三步 · 打开编辑' : '第三步 · 开始转换';
+    $('startBtn').textContent = isEdit ? '🔧 打开编辑' : '🚀 开始转换'; };
   modesEl.appendChild(d);
 });
 $('file').accept = MODES[0].accept; $('file').multiple = MODES[0].multi;
