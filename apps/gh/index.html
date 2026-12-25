@@ -41,7 +41,7 @@ body.guest-mode #back-home{display:inline-block}
 .fname{font-size:14px;font-weight:700;color:#111827;margin-bottom:10px;display:flex;align-items:center;gap:8px}
 .badge{font-size:11px;background:#eef2ff;color:#3730a3;padding:2px 8px;border-radius:99px;font-weight:400}
 /* v45b:登录卡上下居中——body 未登录态做 flex 居中（对齐另两家门脸） */
-body:not(.logged){display:flex;min-height:100vh}
+body:not(.logged){display:flex;flex-direction:column;justify-content:center;min-height:100vh}
 #setup{max-width:520px;width:100%;margin:auto;background:#fff;border:1px solid #d7dfea;border-radius:16px;padding:38px 32px;box-shadow:0 12px 32px rgba(9,30,66,.10)} /* v1公众版：520px加宽，访客大输入框 */
 #setup h2{font-size:18px;margin-bottom:8px;color:#fff}
 .hero-title{font-size:26px;font-weight:800;color:#1B4A7A;text-align:center;letter-spacing:1px;margin-bottom:10px}
