@@ -131,8 +131,8 @@ const MODES = [
   {id:'pdf2word', icon:'📄', title:'PDF → Word', desc:'提取文字生成 .docx', accept:'application/pdf', multi:false, hint:'文字型直接提取（混搭 PDF 的位图插图自动回插）；照片型自动改走认字（约八九成准请校对，想更准用 Word 2013+ 直接打开 PDF 或 WPS「PDF 转 Word」；首次认字需下模型约20MB）'},
   {id:'pdf2excel', icon:'📈', title:'PDF → Excel', desc:'提取表格生成 .xlsx', accept:'application/pdf', multi:false, hint:'文本型直接提取；照片型自动改走认字拼表（约七八成准请校对，想更准用 WPS「图片转表格」/Excel 365「来自图片的数据」）'},
   {id:'pdf2img', icon:'📷', title:'PDF → 图片', desc:'每页一张 JPG', accept:'application/pdf', multi:false, hint:'每页导出一张 JPG，多页自动打成 ZIP'},
+  {id:'img2pdf', icon:'🖼', title:'图片 → PDF', desc:'JPG/PNG 合成 PDF', accept:'image/jpeg,image/png,image/webp,image/bmp', multi:true, hint:'多张图片按文件名先后合成（01→02→03），选错顺序也会自动排对'},,
   {id:'pdfedit', icon:'🛠', title:'修改 PDF', desc:'调页序/删页/插图片', accept:'application/pdf', multi:false, hint:'打开 PDF 显示每页缩略图：↑↓调顺序、✕删页、➕插图片页，生成新 PDF（原文件不动）'},
-  {id:'img2pdf', icon:'🖼', title:'图片 → PDF', desc:'JPG/PNG 合成 PDF', accept:'image/jpeg,image/png,image/webp,image/bmp', multi:true, hint:'多张图片按文件名先后合成（01→02→03），选错顺序也会自动排对'},
 ];
 let mode = 'pdf2word', dpi = 150, busy = false;
 let queue = []; /* 图片→PDF 累积选择队列：[{f, b}] 扁平结构（b=来源批次号，初始序=批次序+批内文件名序，可↑↓手工微调——2026-12-25 站长定）；重名/重复文件允许重复加入 */
