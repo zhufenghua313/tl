@@ -242,7 +242,24 @@ async function img2pdf(files){
   if(!imgs.length) throw new Error('请选择图片文件（JPG / PNG）');
   const doc = await PDFLib.PDFDocument.create();
   for(let i=0;i<imgs.length;i++){
-    const buf = await imgs[i].arrayBuffer();
+    let buf = await imgs[i].arrayBuffer();
+    if(imgs[i].type === 'image/jpeg'){
+      try{
+        /* EXIF 方向归位（2026-12-25 竖拍变横拍修复）：手机竖拍图像素横放+EXIF 旋转标记，
+           手机/电脑看图认标签→显示竖版；PDF 嵌入不认标签→按原始像素横放。
+           修法=先按"显示方向"重绘成真像素再嵌入（仅当 EXIF 确实带旋转时才重绘，无旋转图零损耗） */
+        const raw = await createImageBitmap(imgs[i], { imageOrientation: 'none' });
+        const oriented = await createImageBitmap(imgs[i], { imageOrientation: 'from-image' });
+        if(oriented.width !== raw.width || oriented.height !== raw.height){
+          const cv = document.createElement('canvas');
+          cv.width = oriented.width; cv.height = oriented.height;
+          cv.getContext('2d').drawImage(oriented, 0, 0);
+          const fixed = await new Promise(r => cv.toBlob(r, 'image/jpeg', .92));
+          buf = await fixed.arrayBuffer();
+        }
+        raw.close(); oriented.close();
+      }catch(e){ /* 浏览器不支持 imageOrientation 选项：原样嵌入，不影响其余功能 */ }
+    }
     let img;
     try{ img = imgs[i].type==='image/png' ? await doc.embedPng(buf) : await doc.embedJpg(buf); }
     catch(e){ throw new Error(`${imgs[i].name} 不是标准 JPG/PNG（可能是不支持的编码）`); }
