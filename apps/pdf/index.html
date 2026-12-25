@@ -124,7 +124,7 @@ const MODES = [
   {id:'img2pdf', icon:'🖼', title:'图片 → PDF', desc:'JPG/PNG 合成 PDF', accept:'image/jpeg,image/png,image/webp,image/bmp', multi:true, hint:'多张图片按文件名先后合成（01→02→03），选错顺序也会自动排对'},
 ];
 let mode = 'pdf2word', dpi = 150, busy = false;
-let queue = []; /* 图片→PDF 累积选择队列（2026-12-25 站长需求：多次选、选全再转） */
+let queue = []; /* 图片→PDF 累积选择队列（批次结构：queue=[批1,批2,…]，批次顺序=添加顺序铁定不动，批内按文件名排序不跨批——2026-12-25 站长定） */
 
 const $ = id => document.getElementById(id);
 
@@ -220,25 +220,41 @@ $('file').onchange = e => { const fs=[...e.target.files]; e.target.value=''; if(
 /* ===== 图片→PDF 累积选择队列 ===== */
 function pickFiles(fs){
   if(mode !== 'img2pdf'){ go(fs); return; } /* 其他模式保持选完即转 */
-  let added = 0;
+  const batch = [];
   fs.forEach(f=>{
     if(!/^image\//.test(f.type)) return;
-    if(queue.some(x=>x.name===f.name && x.size===f.size)) return; /* 同名同大小去重 */
-    queue.push(f); added++;
+    if(queue.some(b=>b.some(x=>x.name===f.name && x.size===f.size))) return; /* 同名同大小去重 */
+    batch.push(f);
   });
-  if(added) renderQueue(); else alert('没有新图片可添加（重复的已自动跳过）');
+  if(!batch.length){ alert('没有新图片可添加（重复的已自动跳过）'); return; }
+  /* 批内按文件名自然排序（数字感知：01→02→10，中文数字按拼音）——只在本批内排，绝不跨批混排 */
+  batch.sort((a,b)=>a.name.localeCompare(b.name, 'zh-Hans-CN', {numeric:true}));
+  queue.push(batch);
+  renderQueue();
 }
 function renderQueue(){
   const ql = $('qlist'), sw = $('startWrap'), it = $('qitems');
-  if(!queue.length){ ql.style.display='none'; sw.style.display='none'; return; }
+  const cnt = queue.reduce((s,b)=>s+b.length,0);
+  if(!cnt){ ql.style.display='none'; sw.style.display='none'; return; }
   ql.style.display='block'; sw.style.display='block';
-  const tot = queue.reduce((s,x)=>s+x.size,0);
-  $('qcount').textContent = `已选 ${queue.length} 张 · 共 ${fmtSize(tot)}`;
-  it.innerHTML = queue.map((f,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 2px;border-bottom:1px dashed #eee;font-size:13px;color:var(--ink)"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:78%">${i+1}. ${f.name}</span><span data-rm="${i}" style="color:#c0392b;cursor:pointer;flex:none;padding:0 4px">✕</span></div>`).join('');
+  const tot = queue.reduce((s,b)=>s+b.reduce((n,x)=>n+x.size,0),0);
+  $('qcount').textContent = `已选 ${cnt} 张（${queue.length} 批）· 共 ${fmtSize(tot)}`;
+  let html = ''; let n = 0;
+  queue.forEach((b,bi)=>{
+    html += `<div style="font-size:12px;color:#8A97A8;margin:${bi?'7px':'2px'} 0 2px;font-weight:700">第 ${bi+1} 批 · ${b.length} 张</div>`;
+    html += b.map((f,j)=>{ n++; return `<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 2px;border-bottom:1px dashed #eee;font-size:13px;color:var(--ink)"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:78%">${n}. ${f.name}</span><span data-rm="${bi}_${j}" style="color:#c0392b;cursor:pointer;flex:none;padding:0 4px">✕</span></div>`; }).join('');
+  });
+  it.innerHTML = html;
 }
-$('qitems').onclick = e => { const i = e.target.dataset.rm; if(i===undefined) return; queue.splice(+i,1); renderQueue(); };
+$('qitems').onclick = e => {
+  const t = e.target.dataset.rm; if(t===undefined) return;
+  const [bi, fi] = t.split('_').map(Number);
+  queue[bi].splice(fi,1);
+  if(!queue[bi].length) queue.splice(bi,1); /* 批删空了连批一起撤 */
+  renderQueue();
+};
 $('qclear').onclick = () => { queue = []; renderQueue(); };
-$('startBtn').onclick = () => { if(!queue.length || busy) return; const files = queue.slice(); queue = []; renderQueue(); go(files); };
+$('startBtn').onclick = () => { if(busy) return; const files = queue.flat(); /* 按批次顺序拼接=最终页序 */ if(!files.length) return; queue = []; renderQueue(); go(files); };
 
 function reset(){ $('stage').style.display='none'; $('result').style.display='none'; $('gallery').innerHTML=''; }
 function prog(p, t){ $('pfill').style.width = Math.round(p*100)+'%'; if(t!==undefined) $('ptxt').textContent = t; }
@@ -276,8 +292,7 @@ async function img2pdf(files){
   prog(.1, '读取图片…');
   const imgs = files.filter(f=>/^image\//.test(f.type));
   if(!imgs.length) throw new Error('请选择图片文件（JPG / PNG）');
-  /* 多张图按文件名自然排序（数字感知：01→02→03→10，与资源管理器同款）——选错顺序也能排对 */
-  imgs.sort((a,b)=>a.name.localeCompare(b.name, 'zh-Hans-CN', {numeric:true}));
+  /* 排序规则（2026-12-25 站长定）：批次顺序=添加顺序；文件名排序只在每批内部进行（见 pickFiles），不跨批 */
   const doc = await PDFLib.PDFDocument.create();
   for(let i=0;i<imgs.length;i++){
     let buf = await imgs[i].arrayBuffer();
