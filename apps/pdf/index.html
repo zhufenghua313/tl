@@ -449,7 +449,7 @@ $('dlbtn').addEventListener('click', async function(ev){
       body: a._blob });
     const j = await r.json();
     if(j.ok){
-      location.href = '/pdfdl/' + j.key; /* 真实门牌 → APP 弹系统下载 */
+      location.href = '/pdfdl/' + j.key + '/' + encodeURIComponent(a._name); /* 真门牌+末段真名：安卓下载器拿 URL 末段命名 → 下载即得原名 */
       prog(1, '已开始下载 ✓（若未弹窗可再点一次）');
       return;
     }
