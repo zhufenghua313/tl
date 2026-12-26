@@ -421,12 +421,33 @@ function prog(p, t){ $('pfill').style.width = Math.round(p*100)+'%'; if(t!==unde
 function perr(t){ $('ptxt').textContent = t; $('ptxt').classList.add('err'); }
 function fmtSize(n){ return n>1048576 ? (n/1048576).toFixed(1)+' MB' : Math.round(n/1024)+' KB'; }
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+/* ===== v20 下载智能分流（12-26 站长拍板 B主+A兜底）：真浏览器=blob直存不干预；APP内(WebView)=系统分享面板；都弹不出=提示换浏览器 ===== */
+const IS_WV = /wv\)|WebView/i.test(navigator.userAgent || '');
+const _MIMES = {pdf:'application/pdf', docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', zip:'application/zip', png:'image/png', jpg:'image/jpeg', txt:'text/plain'};
 function save(blob, name, hint){
-  const a = $('dlbtn'); a.href = URL.createObjectURL(blob); a.download = name;
+  const a = $('dlbtn');
+  a._blob = blob; a._name = name;
+  a.href = URL.createObjectURL(blob); a.download = name;
   $('fName').textContent = name; $('fSize').textContent = fmtSize(blob.size);
   $('result').style.display = 'block'; $('rhint').innerHTML = hint || '';
-  prog(1, '完成 ✓ 点击下方按钮保存（在浏览器里打开本页才可保存文件）');
+  prog(1, IS_WV ? '完成 ✓ 点下方按钮保存（APP内将弹分享面板，选“保存到文件”即可）'
+                : '完成 ✓ 点击下方按钮保存（在浏览器里打开本页才可保存文件）');
 }
+$('dlbtn').addEventListener('click', async function(ev){
+  if(!IS_WV) return; /* 真浏览器：原生 a.download 直存，零干预 */
+  ev.preventDefault();
+  const a = $('dlbtn');
+  if(!a._blob) return;
+  const ext = (a._name.split('.').pop() || '').toLowerCase();
+  const type = a._blob.type || _MIMES[ext] || 'application/octet-stream';
+  const f = new File([a._blob], a._name, {type: type});
+  if(navigator.canShare && navigator.canShare({files:[f]})){
+    try{ await navigator.share({files:[f], title: a._name}); return; }
+    catch(e){ if(e && e.name === 'AbortError') return; } /* 用户手动取消=正常结束 */
+  }
+  /* A 兜底：分享面板也弹不出（老安卓或壳子不支持） */
+  alert('您正在APP内浏览，此APP无法直接保存文件。\n\n请点APP右上角菜单，选“用浏览器打开”本页重新生成；或长按复制本页网址，到手机浏览器里打开即可下载。');
+});
 
 /* ===== 主流程 ===== */
 async function go(files){
@@ -894,5 +915,9 @@ async function pdf2excel(f){
 }
 </script>
 <script>(function(){if(/MicroMessenger/i.test(navigator.userAgent)){var d=document.createElement('div');d.innerHTML='您在微信里打开——转换完成后保存文件，请点右上角 <b>⋯</b> 选<b>「在浏览器打开」</b>再下载';d.style.cssText='color:#b06a00;font-size:13px;background:#fff7e0;border:1px solid #f5d98a;border-radius:9px;padding:10px 12px;margin:0 0 12px;text-align:center;line-height:1.6';document.querySelector('.wrap').insertBefore(d,document.querySelector('.wrap').firstChild);}})();</script>
-</body>
+<script data-vt="pdf">(function(){var s=document.currentScript;if(!s)return;var t=s.getAttribute("data-vt")||"home",sum=t==="home"?1:0;
+fetch("/__visit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({t:t,sum:sum})}).then(function(r){return r.json()}).then(function(d){
+var e=document.createElement("div");if(t==="home"){var fn=document.querySelector(".foot-note");if(fn){var p=document.createElement("p");p.className="foot-note";p.style.marginTop="6px";p.textContent="📊 平台累计浏览 "+d.total+" 次 · 访客 "+d.uv+" 人";fn.parentNode.insertBefore(p,fn.nextSibling);return;}e.style.cssText="text-align:center;font-size:12.5px;color:#8a94a6;padding:4px 0 26px";}else{e.style.cssText="text-align:center;font-size:12.5px;color:#8a94a6;padding:6px 0 26px";}
+e.textContent=sum?("📊 平台累计浏览 "+d.total+" 次 · 访客 "+d.uv+" 人"):("📊 本工具浏览 "+d.pv+" 次 · 访客 "+d.uv+" 人");
+document.body.appendChild(e);}).catch(function(){})})();</script></body>
 </html>
