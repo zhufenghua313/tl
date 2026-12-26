@@ -421,16 +421,15 @@ function prog(p, t){ $('pfill').style.width = Math.round(p*100)+'%'; if(t!==unde
 function perr(t){ $('ptxt').textContent = t; $('ptxt').classList.add('err'); }
 function fmtSize(n){ return n>1048576 ? (n/1048576).toFixed(1)+' MB' : Math.round(n/1024)+' KB'; }
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-/* ===== v20 下载智能分流（12-26 站长拍板 B主+A兜底）：真浏览器=blob直存不干预；APP内(WebView)=系统分享面板；都弹不出=提示换浏览器 ===== */
+/* ===== v20c 下载智能分流（12-26 站长拍方案甲）：真浏览器=blob直存零干预；APP内(WebView)=上传换真实链接再下载（WebView 只认真门牌不认内存包裹）；上传也失败=提示换浏览器 ===== */
 const IS_WV = /wv\)|WebView/i.test(navigator.userAgent || '');
-const _MIMES = {pdf:'application/pdf', docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', zip:'application/zip', png:'image/png', jpg:'image/jpeg', txt:'text/plain'};
 function save(blob, name, hint){
   const a = $('dlbtn');
   a._blob = blob; a._name = name;
   a.href = URL.createObjectURL(blob); a.download = name;
   $('fName').textContent = name; $('fSize').textContent = fmtSize(blob.size);
   $('result').style.display = 'block'; $('rhint').innerHTML = hint || '';
-  prog(1, IS_WV ? '完成 ✓ 点下方按钮保存（APP内将弹分享面板，选“保存到文件”即可）'
+  prog(1, IS_WV ? '完成 ✓ 点下方按钮开始下载（APP内自动走临时链接）'
                 : '完成 ✓ 点击下方按钮保存（在浏览器里打开本页才可保存文件）');
 }
 $('dlbtn').addEventListener('click', async function(ev){
@@ -438,14 +437,26 @@ $('dlbtn').addEventListener('click', async function(ev){
   ev.preventDefault();
   const a = $('dlbtn');
   if(!a._blob) return;
-  const ext = (a._name.split('.').pop() || '').toLowerCase();
-  const type = a._blob.type || _MIMES[ext] || 'application/octet-stream';
-  const f = new File([a._blob], a._name, {type: type});
-  if(navigator.canShare && navigator.canShare({files:[f]})){
-    try{ await navigator.share({files:[f], title: a._name}); return; }
-    catch(e){ if(e && e.name === 'AbortError') return; } /* 用户手动取消=正常结束 */
-  }
-  /* A 兜底：分享面板也弹不出（老安卓或壳子不支持） */
+  const pOld = '完成 ✓ 点下方按钮开始下载（APP内自动走临时链接）';
+  /* 甲：把内存包裹暂存到 Worker 快递柜，换一个真实 URL（15 分钟有效），WebView 才肯交给系统下载 */
+  try{
+    const ext = (a._name.split('.').pop() || '').toLowerCase();
+    const _M = {pdf:'application/pdf', docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', zip:'application/zip', png:'image/png', jpg:'image/jpeg', txt:'text/plain'};
+    const type = a._blob.type || _M[ext] || 'application/octet-stream';
+    prog(.6, '正在为您换取下载链接…（' + fmtSize(a._blob.size) + '）');
+    const r = await fetch('/__pdfdl', { method: 'POST',
+      headers: { 'X-Filename': encodeURIComponent(a._name), 'X-Filetype': type },
+      body: a._blob });
+    const j = await r.json();
+    if(j.ok){
+      location.href = '/pdfdl/' + j.key; /* 真实门牌 → APP 弹系统下载 */
+      prog(1, '已开始下载 ✓（若未弹窗可再点一次）');
+      return;
+    }
+    if(r.status === 413){ prog(1, j.err || '文件太大，请用浏览器打开本页下载'); return; }
+  }catch(e){ /* 落到下方兜底 */ }
+  prog(1, pOld);
+  /* 兜底：快递柜也失败（网络异常等） */
   alert('您正在APP内浏览，此APP无法直接保存文件。\n\n请点APP右上角菜单，选“用浏览器打开”本页重新生成；或长按复制本页网址，到手机浏览器里打开即可下载。');
 });
 
