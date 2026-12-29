@@ -10,10 +10,10 @@
   *{box-sizing:border-box;margin:0;padding:0;}
   body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;}
   .wrap{max-width:760px;margin:0 auto;padding:22px 16px 70px;}
-  nav{position:sticky;top:0;z-index:50;background:rgba(20,33,61,.94);border-bottom:1px solid rgba(217,165,33,.25);}
+  nav{position:sticky;top:0;z-index:50;background:#f0f2f5;box-shadow:0 1px 4px rgba(20,33,61,.06);}
   .nav-in{max-width:760px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;}
-  .nav-title{color:var(--goldL);font-size:19px;font-weight:700;}
-  .btn-out{background:none;border:1px solid rgba(232,188,79,.4);color:var(--goldL);border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer;font-family:inherit;}
+  .nav-title{color:#1B4A7A;font-size:19px;font-weight:700;}
+  .btn-out{background:#fff;border:1px solid rgba(27,74,122,.3);color:#1B4A7A;border-radius:99px;padding:7px 14px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;}
   .hero{background:linear-gradient(135deg,var(--deep),#2A4370);border-radius:14px;padding:22px 20px;color:#fff;margin-bottom:18px;box-shadow:0 6px 18px rgba(20,33,61,.25);}
   .hero h1{font-size:24px;margin-bottom:6px;}
   .hero p{color:#C9D4E8;font-size:15px;line-height:1.8;}
@@ -120,7 +120,7 @@
 <div id="app" style="display:none">
 <nav><div class="nav-in">
   <div class="nav-title">📁 文件列表</div>
-  <div style="display:flex;gap:8px;align-items:center"><a href="/apps/share/admin.html?v=54" id="backTop" style="color:rgba(255,255,255,.75);text-decoration:none;border:1px solid rgba(255,255,255,.25);padding:7px 14px;border-radius:99px;font-size:14px">← 返回后台首页</a><button class="btn-out" type="button" id="btnOut">🚪 退出登录</button></div>
+  <div style="display:flex;gap:8px;align-items:center"><a href="/apps/share/admin.html?v=54" id="backTop" style="color:#1B4A7A;background:#fff;text-decoration:none;border:1px solid rgba(27,74,122,.3);padding:7px 14px;border-radius:99px;font-size:14px;font-weight:600">← 返回后台首页</a><button class="btn-out" type="button" id="btnOut">🚪 退出登录</button></div>
 </div></nav>
 <div class="wrap">
   <section class="hero">
