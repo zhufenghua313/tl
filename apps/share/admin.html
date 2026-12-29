@@ -33,11 +33,10 @@
   th{background:var(--bg);padding:9px 8px;text-align:left;font-size:13.5px;color:var(--sub);}
   td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle;}
   .pw-chip{display:inline-block;background:var(--goldbg);border:1px solid rgba(217,165,33,.4);color:#A87D14;border-radius:7px;padding:3px 11px;font-weight:700;font-size:14.5px;cursor:pointer;}
-  .login-mask{position:fixed;inset:0;background:rgba(9,30,66,.35);display:none;align-items:center;justify-content:center;z-index:99;animation:fadeIn .25s .6s both;
-  .login-box{background:rgba(255,255,255,.06);border:1px solid rgba(217,165,33,.35);border-radius:16px;padding:36px 30px;width:min(92vw,400px);text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.4);}
-  .login-box h1{color:#fff;font-size:24px;margin-bottom:6px;}
+  .login-mask{position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;z-index:99;animation:fadeIn .25s .6s both;} .login-box{background:#fff;border:1px solid #d7dfea;border-radius:16px;padding:36px 30px;width:min(92vw,400px);text-align:center;box-shadow:0 12px 34px rgba(20,33,61,.10);}
+  .login-box h1{color:var(--deep);font-size:24px;margin-bottom:6px;}
   .login-box p{color:rgba(255,255,255,.6);font-size:15px;margin-bottom:18px;line-height:1.7;}
-  .login-box input{width:100%;padding:14px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-size:18px;margin-bottom:12px;outline:none;text-align:center;letter-spacing:1px;}
+  .login-box input{width:100%;padding:14px 16px;border-radius:10px;border:1px solid #d7dfea;background:#fff;color:var(--ink);font-size:18px;margin-bottom:12px;outline:none;text-align:center;letter-spacing:1px;}
   .login-box input:focus{border-color:var(--goldL);}
   .login-box button{width:100%;padding:14px;border:none;border-radius:10px;cursor:pointer;font-size:17px;font-weight:bold;background:linear-gradient(135deg,var(--gold),var(--goldL));color:var(--deep);}
   .login-box .err{color:#E88;margin-top:10px;font-size:15px;}
@@ -68,18 +67,18 @@
       <h1>📁 文件共享站 · 后台</h1>
       <p style="font-size:16px">输入后台密码（初始与工具站进入密码相同）</p>
       <input type="password" id="loginPw" placeholder="后台密码" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')">
-      <label style="display:flex;align-items:center;gap:8px;color:rgba(255,255,255,.7);font-size:16px;margin-bottom:12px;cursor:pointer;justify-content:flex-start"><input type="checkbox" id="rememberPw" style="width:20px;height:20px;margin:0;accent-color:#D9A521"> 记住密码（30天内免登录）</label>
+      <label style="display:flex;align-items:center;gap:8px;color:#5F7188;font-size:16px;margin-bottom:12px;cursor:pointer;justify-content:flex-start"><input type="checkbox" id="rememberPw" style="width:20px;height:20px;margin:0;accent-color:#D9A521"> 记住密码（30天内免登录）</label>
       <button type="button" onclick="doLogin()">进 入</button>
       <div class="err" id="loginErr"></div>
-      <p style="margin-top:16px;font-size:15.5px"><a href="javascript:void(0)" onclick="showForgot()" style="color:rgba(232,188,79,.8)">忘记密码？邮箱一键重置</a><br><a href="/share" style="color:rgba(255,255,255,.55)">← 返回共享站首页</a></p>
+      <p style="margin-top:16px;font-size:15.5px"><a href="javascript:void(0)" onclick="showForgot()" style="color:#1B4A7A">忘记密码？邮箱一键重置</a><br><a href="/share" style="color:#8a94a6">← 返回共享站首页</a></p>
     </div>
     <div id="forgotBox" style="display:none">
       <h1>📧 重置后台密码</h1>
       <p style="font-size:16px">输入注册邮箱，系统将发送重置链接（15分钟内有效）</p>
       <input type="email" id="forgotEmail" placeholder="注册邮箱" autocomplete="email">
       <button type="button" onclick="sendReset()">发送重置邮件</button>
-      <div class="err" id="forgotMsg" style="color:rgba(255,255,255,.6)"></div>
-      <p style="margin-top:16px;font-size:15.5px"><a href="javascript:void(0)" onclick="showLogin()" style="color:rgba(255,255,255,.55)">← 返回登录</a></p>
+      <div class="err" id="forgotMsg" style="color:#E88"></div>
+      <p style="margin-top:16px;font-size:15.5px"><a href="javascript:void(0)" onclick="showLogin()" style="color:#8a94a6">← 返回登录</a></p>
     </div>
   </div>
 </div>
