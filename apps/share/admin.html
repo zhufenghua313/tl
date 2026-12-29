@@ -57,7 +57,7 @@
 <style>/* v6.15 计数器吸底（原appendChild到body末尾——登录页body无流内容跑到顶部实锤）+ 顶栏让位 */.visit-badge{position:fixed;bottom:10px;left:0;right:0;pointer-events:none}body{padding-top:52px}</style>
 </head>
 <body>
-<nav style="position:fixed;top:0;left:0;right:0;z-index:100;background:#f0f2f5;backdrop-filter:blur(8px)"><div style="max-width:760px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;box-sizing:border-box"><a href="/" style="display:flex;align-items:center;gap:9px;color:#1B4A7A;font-weight:700;font-size:14.5px;letter-spacing:1.5px;text-decoration:none"><span style="width:9px;height:9px;border-radius:50%;background:#E34B4B;box-shadow:0 0 10px 2px rgba(227,75,75,.7);flex:none"></span>欢乐工具站</a><span style="display:flex;gap:8px"><a href="/share" style="font-size:13.5px;color:#1B4A7A;text-decoration:none;border:1px solid rgba(27,74,122,.3);padding:6px 14px;border-radius:99px;background:#fff;font-weight:600;white-space:nowrap">← 返回文件分享站首页</a><button class="btn-out" type="button" id="btnOut" style="border:1px solid rgba(27,74,122,.3);color:#1B4A7A;background:#fff;font-size:13.5px;padding:6px 14px;border-radius:99px;font-weight:600;white-space:nowrap;cursor:pointer">🚪 退出登录</button></span></div></nav>
+<nav style="position:fixed;top:0;left:0;right:0;z-index:100;background:#f0f2f5;backdrop-filter:blur(8px)"><div style="id="topNavIn" style="max-width:400px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;box-sizing:border-box"><a href="/" style="display:flex;align-items:center;gap:9px;color:#1B4A7A;font-weight:700;font-size:14.5px;letter-spacing:1.5px;text-decoration:none"><span style="width:9px;height:9px;border-radius:50%;background:#E34B4B;box-shadow:0 0 10px 2px rgba(227,75,75,.7);flex:none"></span>欢乐工具站</a><span style="display:flex;gap:8px"><a href="/share" style="font-size:13.5px;color:#1B4A7A;text-decoration:none;border:1px solid rgba(27,74,122,.3);padding:6px 14px;border-radius:99px;background:#fff;font-weight:600;white-space:nowrap">← 返回文件分享站首页</a><button class="btn-out" type="button" id="btnOut" style="display:none;border:1px solid rgba(27,74,122,.3);color:#1B4A7A;background:#fff;font-size:13.5px;padding:6px 14px;border-radius:99px;font-weight:600;white-space:nowrap;cursor:pointer">🚪 退出登录</button></span></div></nav>
 <!-- v4.54 JS生死屏显：无JS时显示（JS活着秒删）——手机无标题栏也能判断 -->
 <div id="jsProbe" style="padding:14px;background:#fff;color:#5F7188;border:1px solid #d7dfea;font-size:15px;text-align:center">正在启动…（若长时间停留在此，说明页面脚本未运行）</div>
 <script>var __p=document.getElementById("jsProbe");if(__p)__p.remove();</script>
@@ -446,7 +446,7 @@ function showState(s){
 function setLoginState(s){
   if (s === __loginState) return; /* 幂等：同状态不折腾 */
   __loginState = s;
-  showState(s);
+  showState(s);   /* v6.15b 顶栏随登录态：guest=退出按钮藏+顶栏400px对齐登录框；logged=按钮现+顶栏760px对齐主界面 */   try{var bo=document.getElementById("btnOut");if(bo)bo.style.display=(s==="logged"?"":"none");}catch(e){}   try{var tn=document.getElementById("topNavIn");if(tn)tn.style.maxWidth=(s==="logged"?"760px":"400px");}catch(e){}
   /* v4.53修：登录态一到就拉文件清单——填"新设提取码"的文件下拉框
      （v4.52只修了填充代码却没人触发：loadFiles原本只在
      上传/设码成功后才被调用=页面刚打开时下拉框永远是空的） */
