@@ -130,7 +130,7 @@
 
   <div class="card">
     <h2>📋 文件与提取码</h2>
-    <p class="desc">点提取码可直接复制；文件行的 ✎ 改名 / 🗑 删除直接操作 123 盘（改名后提取码自动跟着走）。<br>⏳ 新上传文件默认保存 <b id="defDays" style="color:var(--goldL)">60</b> 天 <button type="button" class="btn-line" onclick="setDefExp()" style="padding:3px 10px;font-size:12px">📅 改默认</button> <span style="font-size:12px;color:var(--sub)">（只影响以后上传的文件；已有文件按各自有效期走）</span></p>
+    <p class="desc">点提取码可直接复制；文件行的 ✎ 改名 / 🗑 删除直接操作 123 盘（改名后提取码自动跟着走）。仓属标识：<span style="color:#D9A521">⚡</span>=R2快道（下载快）<span style="color:#8a94a6">☁</span>=123盘。<br>⏳ 新上传文件默认保存 <b id="defDays" style="color:var(--goldL)">60</b> 天 <button type="button" class="btn-line" onclick="setDefExp()" style="padding:3px 10px;font-size:12px">📅 改默认</button> <span style="font-size:12px;color:var(--sub)">（只影响以后上传的文件；已有文件按各自有效期走）</span></p>
     <div id="fileTable"><p style="color:var(--sub);font-size:13.5px;padding:8px 0">加载中…</p></div>
     <button type="button" class="btn-line" onclick="location.reload()" style="margin-top:8px">🔄 刷新</button>
   </div>
@@ -380,7 +380,7 @@ function renderTable(){
   h+='<div id="batchBar" style="display:none;margin:0 0 10px;padding:9px 14px;background:#FDF3F1;border:1px solid rgba(176,58,46,.3);border-radius:10px;font-size:14.5px;align-items:center;gap:10px;flex-wrap:wrap"><span style="color:#B03A2E;font-weight:700">已选 <span id="selN">0</span> 个文件</span><button type="button" onclick="batchDel()" style="background:linear-gradient(135deg,#A93226,#C74B3B);color:#fff;border:none;border-radius:8px;padding:6px 14px;font-size:13.5px;cursor:pointer;font-family:inherit;font-weight:700">🗑 批量删除所选</button><button type="button" onclick="clearSel()" style="background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 14px;font-size:13.5px;cursor:pointer;color:var(--sub);font-family:inherit">取消选择</button></div>';
   h+='<div style="display:flex;align-items:center;gap:8px;margin:0 0 4px;padding:0 2px;font-size:13.5px;color:var(--sub)"><input type="checkbox" class="chk" id="chkAll" onchange="toggleAll(this.checked)" title="全选本页的文件" style="flex-shrink:0"><label for="chkAll" style="cursor:pointer">全选本页的文件</label></div>';
   /* v1.5标题行：与文件行同grid模板对齐（站长10:05） */
-  h+='<div class="ghead-row"><div></div><div class="ghead">文件名</div><div class="ghead">大小</div><div class="ghead ghead-dir">目录</div><div class="ghead">提取码</div><div class="ghead ghead-del">删除码</div></div>';
+  h+='<div class="ghead-row"><div></div><div class="ghead">文件名</div><div class="ghead">大小</div><div class="ghead ghead-dir" title="⚡=R2快道 ☁=123盘">目录</div><div class="ghead">提取码</div><div class="ghead ghead-del">删除码</div></div>';
   /* 文件夹行（先列） */
   Object.keys(folders).sort().forEach(function(seg){
     var sub = prefix + seg;
@@ -423,7 +423,7 @@ function renderTable(){
         +'<div><input type="checkbox" class="chk fchk" data-fid="'+esc(fid)+'" onchange="updSel()"></div>'
         +'<div style="min-width:0"><input class="iedit" value="'+esc(f.name)+'" title="改名（回车或点别处生效）" oninput="markDirty(this)" onkeydown="if(event.key===\'Enter\')this.blur()" onchange="inlineRen(this,\''+esc(fid)+'\')"></div>'
         +'<div class="c-sz" style="color:var(--sub);font-size:12.5px">'+fmtSize(f.size)+'</div>'
-        +'<div class="c-dir" style="color:var(--sub);font-size:12.5px">'+(f.path?esc(f.path):'根目录')+'</div>'
+        +'<div class="c-dir" style="color:var(--sub);font-size:12.5px">'+(f.path?esc(f.path):'根目录')+(f.r2?' <span title="存于R2快道（下载快）" style="color:#D9A521">⚡</span>':' <span title="存于123盘" style="color:#8a94a6">☁</span>')+'</div>'
         +'<div style="min-width:0"><input class="iedit ied-dl" value="'+(cDl?esc(cDl.pw):'')+'" placeholder="未设·填入即设" title="提取码（回车或点别处生效）" oninput="markDirty(this)" onkeydown="if(event.key===\'Enter\')this.blur()" onchange="inlineCode(this,\''+esc(fid)+'\',\'dl\')"></div>'
         +'<div class="c-del" style="min-width:0"><input class="iedit ied-del" value="'+(cDel?esc(cDel.pw):'')+'" placeholder="未设·填入即设" title="删除码（回车或点别处生效）" oninput="markDirty(this)" onkeydown="if(event.key===\'Enter\')this.blur()" onchange="inlineCode(this,\''+esc(fid)+'\',\'del\')"></div>'
       +'</div>'
