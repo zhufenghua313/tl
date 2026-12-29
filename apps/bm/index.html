@@ -58,6 +58,11 @@ button.mini{padding:7px 14px;border-radius:99px;border:1px solid var(--line);bac
   <p>一分钟自建报名 + 扫码签到——培训、比赛、会议、活动通用<br>不用注册不用登录，自定义密码即可管理，到期数据自动删除</p>
 </div>
 
+<div class="card" id="noticeCard" style="display:none">
+  <h2>📋 申请须知</h2>
+  <div id="noticeBody" style="font-size:14px;line-height:2.2"></div>
+</div>
+
 <div class="card">
   <h2>🆕 新建一套报名签到系统 <span class="tag">免费 · 90天内有效</span></h2>
   <label>活动名称 <span>*</span></label>
@@ -155,6 +160,13 @@ button.mini{padding:7px 14px;border-radius:99px;border:1px solid var(--line);bac
 
 <script>
 var $ = function(id){ return document.getElementById(id); };
+fetch("/bm/api/notice").then(function(r){return r.json()}).then(function(d){
+  if(d.ok && d.text){
+    var lines = d.text.split("\n").filter(function(x){return x.trim();});
+    $("noticeBody").innerHTML = lines.map(function(x,i){ return '<div>• '+x.replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</div>'; }).join("");
+    $("noticeCard").style.display = "";
+  }
+}).catch(function(){});
 $("aslug").addEventListener("input", function(){
   var v = this.value.toLowerCase().replace(/[^a-z0-9-]/g,"");
   this.value = v; $("slugPrev").textContent = v || "…";
