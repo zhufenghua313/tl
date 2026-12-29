@@ -239,7 +239,7 @@ function createSys(){
     btn.disabled=false; btn.textContent="🚀 立即创建";
     if(d.ok){
       res.style.display="block";
-      res.innerHTML='✅ <span class="ok">创建成功！</span><br>报名地址：<b>https://tl.efcc.cc/bm/'+slug+'/</b><br>签到地址：<b>https://tl.efcc.cc/bm/'+slug+'/checkin</b><br>管理地址：<b>https://tl.efcc.cc/bm/'+slug+'/manage</b><br><span class="hint" style="display:block">三个地址现在就复制保存；管理页有二维码可直接投屏/打印，导出的表格存云端随时下载。'+(d.note||"")+'</span>';
+      res.innerHTML='✅ <span class="ok">创建成功！</span><br>报名地址：<b>https://tl.efcc.cc/bm/'+slug+'/</b><br>签到地址：<b>https://tl.efcc.cc/bm/'+slug+'/checkin</b><br>后台管理：<b>https://tl.efcc.cc/bm/'+slug+'/admin/</b><br><span class="hint" style="display:block">三个地址现在就复制保存；管理页有二维码可直接投屏/打印，导出的表格存云端随时下载。'+(d.note||"")+'</span>';
     } else fail(d.err||"创建失败，请稍后再试");
   }).catch(function(e){ btn.disabled=false; btn.textContent="🚀 立即创建"; fail("网络异常："+e); });
 }
