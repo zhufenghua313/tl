@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>在线报名签到系统 · 欢乐工具站</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231B4A7A'/%3E%3Ctext x='32' y='44' font-size='30' text-anchor='middle' fill='%23fff' font-family='serif' font-weight='bold'%3E报%3C/text%3E%3C/svg%3E%3E">
+<style>
+:root{--page:#E9EFF7;--card:#fff;--soft:#EEF3F8;--line:#D0D8E4;--navy:#1B4A7A;--blue:#0F6CBD;--ink:#111418;--sub:#6B7280;--ok:#2E7D32;--bad:#C0392B}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--page);min-height:100vh;color:var(--ink);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--blue);text-decoration:none}
+.wrap{max-width:680px;margin:0 auto;padding:0 18px}
+.topbar{position:sticky;top:0;z-index:9;background:#E9EFF7;backdrop-filter:blur(8px)}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;height:52px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:15.5px;color:var(--navy);letter-spacing:1.5px}
+.brand .lamp{width:9px;height:9px;border-radius:50%;background:#E34B4B;box-shadow:0 0 10px 2px rgba(227,75,75,.7);flex:none}
+.topbar nav a{color:var(--sub);font-size:14px}
+.hero{padding:34px 0 6px;text-align:center}
+.hero h1{font-size:26px;color:var(--navy);letter-spacing:2px}
+.hero p{color:var(--sub);font-size:14px;margin-top:10px;line-height:1.8}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px 22px;margin:20px 0;box-shadow:0 6px 22px rgba(27,74,122,.06)}
+.card h2{font-size:17px;color:var(--navy);margin-bottom:16px;letter-spacing:1px}
+label{display:block;font-size:13.5px;color:var(--ink);margin:14px 0 6px;font-weight:600}
+label span{color:var(--bad);font-weight:400;font-size:12px}
+input[type=text],input[type=number],input[type=password],input[type=datetime-local],select,textarea{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;font-size:15px;outline:none;background:var(--soft);color:var(--ink);font-family:inherit}
+input:focus,textarea:focus,select:focus{border-color:var(--blue);background:#fff}
+.hint{font-size:12.5px;color:var(--sub);margin-top:5px;line-height:1.7}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>div{flex:1;min-width:140px}
+fieldset{border:none;margin-top:16px}
+fieldset legend{font-size:14px;font-weight:700;color:var(--navy);padding-bottom:4px}
+.chk{display:flex;align-items:center;gap:7px;font-size:14px;margin:7px 0;cursor:pointer;color:var(--ink);font-weight:400}
+.chk input{width:17px;height:17px;accent-color:#1B4A7A}
+button.go{width:100%;margin-top:22px;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#1B4A7A,#0F6CBD);color:#fff;font-size:16.5px;font-weight:700;letter-spacing:3px;cursor:pointer;font-family:inherit}
+button.go:disabled{opacity:.55;cursor:not-allowed}
+button.mini{padding:7px 14px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--navy);font-size:13px;cursor:pointer;font-family:inherit;font-weight:600}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+#result{display:none;margin-top:16px;padding:16px;background:#EFF7EF;border:1px solid #BFE3CC;border-radius:12px;font-size:14.5px;line-height:2}
+#result b{color:var(--navy);word-break:break-all}
+.steps{font-size:13px;color:var(--sub);line-height:2.1;margin-top:10px}
+.steps b{color:var(--navy)}
+.tag{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;background:#EDF2FA;color:#4A6BA8;border:1px solid #C9D7EC;margin-left:6px;vertical-align:2px}
+.frow{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}
+.frow input.fname{flex:2;min-width:110px}
+.frow select.ftype{flex:1;min-width:90px}
+.frow input.fopts{flex:3;min-width:150px}
+.frow .del{color:var(--bad);cursor:pointer;font-size:16px;padding:0 6px}
+.optsHint{font-size:12px;color:var(--sub);margin-top:4px;display:none}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap"><a class="brand" href="/"><span class="lamp"></span>欢乐工具站</a><nav><a href="/">← 返回工具站</a></nav></div></div>
+
+<div class="wrap">
+<div class="hero">
+  <h1>📋 在线报名签到系统</h1>
+  <p>一分钟自建报名 + 扫码签到——培训、比赛、会议、活动通用<br>不用注册不用登录，自定义密码即可管理，到期数据自动删除</p>
+</div>
+
+<div class="card">
+  <h2>🆕 新建一套报名签到系统 <span class="tag">免费 · 90天内有效</span></h2>
+  <label>活动名称 <span>*</span></label>
+  <input type="text" id="aname" maxlength="30" placeholder="例：春季运动会 / 骨干教师培训 / 教代会">
+  <label>主办单位（选填）</label>
+  <input type="text" id="aorg" maxlength="30" placeholder="例：羊里中心小学">
+  <label>活动说明（选填，展示在报名页顶部）</label>
+  <textarea id="adesc" rows="2" maxlength="300" placeholder="时间、地点、注意事项等，例如：12月30日 上午9:00，报告厅，请提前10分钟到场"></textarea>
+  <div class="row">
+    <div>
+      <label>系统网址（字母/数字，2-30位） <span>*</span></label>
+      <input type="text" id="aslug" maxlength="30" placeholder="例：yangli" style="text-transform:lowercase">
+      <div class="hint">生成地址：tl.efcc.cc/bm/<b id="slugPrev" style="color:var(--blue)">…</b>/</div>
+    </div>
+    <div>
+      <label>有效天数（最大90） <span>*</span></label>
+      <input type="number" id="adays" value="30" min="1" max="90">
+      <div class="hint">到期整系统自动删除，名单请提前导出</div>
+    </div>
+  </div>
+  <div class="row">
+    <div>
+      <label>管理密码 <span>*</span></label>
+      <input type="password" id="apw" maxlength="30" placeholder="自定义，用于管理本系统">
+      <div class="hint">凭此密码看名单、统计、导出</div>
+    </div>
+    <div>
+      <label>再输一遍 <span>*</span></label>
+      <input type="password" id="apw2" maxlength="30" placeholder="两次输入需一致">
+    </div>
+  </div>
+  <div class="row">
+    <div>
+      <label>名额上限（0 = 不限）</label>
+      <input type="number" id="acap" value="0" min="0" max="5000">
+    </div>
+    <div>
+      <label>报名截止时间（选填，到点自动关闭）</label>
+      <input type="datetime-local" id="aend">
+    </div>
+  </div>
+
+  <fieldset>
+    <legend>📝 报名表默认字段（勾选=启用，姓名始终必填）</legend>
+    <div id="rfBox">
+      <label class="chk"><input type="checkbox" checked disabled> 姓名（锁定必填）</label>
+      <label class="chk"><input type="checkbox" class="rf" value="性别" checked> 性别</label>
+      <label class="chk"><input type="checkbox" class="rf" value="年龄" checked> 年龄</label>
+      <label class="chk"><input type="checkbox" class="rf" value="单位" checked> 单位 / 学校</label>
+      <label class="chk"><input type="checkbox" class="rf" value="联系方式" checked> 联系方式（手机号）</label>
+      <label class="chk"><input type="checkbox" class="rf" value="职务"> 职务 / 学科</label>
+      <label class="chk"><input type="checkbox" class="rf" value="需要协助的事项" data-t="mul" data-o="餐食,住宿,接站,停车位,都不需要"> 需要协助的事项（多选）</label>
+      <label class="chk"><input type="checkbox" class="rf" value="饮食忌口" data-t="sel" data-o="无,素食,不吃辛辣,其他"> 饮食忌口（单选）</label>
+    </div>
+    <legend style="margin-top:18px">➕ 报名自定义字段（最多5个）</legend>
+    <div id="rCustom"></div>
+    <button class="mini" type="button" onclick="addRow('rCustom')">＋ 添加一个</button>
+    <div class="hint">类型说明：单选/多选需填选项（用逗号隔开）；日期/数字自动校验格式</div>
+  </fieldset>
+
+  <fieldset>
+    <legend>✅ 签到表默认字段（现场扫码填写）</legend>
+    <div>
+      <label class="chk"><input type="checkbox" checked disabled> 姓名（锁定必填）</label>
+      <label class="chk"><input type="checkbox" class="cf" value="单位" checked> 单位 / 学校</label>
+      <label class="chk"><input type="checkbox" class="cf" value="联系方式" checked> 联系方式（用于自动匹配报名名单）</label>
+    </div>
+    <legend style="margin-top:14px">➕ 签到自定义字段（最多5个）</legend>
+    <div id="cCustom"></div>
+    <button class="mini" type="button" onclick="addRow('cCustom')">＋ 添加一个</button>
+    <div class="hint">报名时留过手机号的人，签到会自动识别"已报名"；没报过的自动标"现场登记"</div>
+  </fieldset>
+
+  <button class="go" id="goBtn" onclick="createSys()">🚀 立即创建</button>
+  <div id="result"></div>
+
+  <div class="steps" style="margin-top:18px">
+    <b>创建后怎么用：</b>① 系统自动生成<b>报名链接</b>和<b>签到二维码</b>，发群里或打印海报<br>
+    ② 老师们打开链接填表报名（自动防重复、满员自动停）③ 活动当天大家扫二维码签到（报过名的自动识别）<br>
+    ④ 您凭管理密码随时看名单、人数统计；一键导出表格存到云端，随时下载（Excel 可直接打开）
+  </div>
+</div>
+
+<div class="card">
+  <h2>🔑 已有系统？进入管理</h2>
+  <label>系统网址段</label>
+  <input type="text" id="mslug" placeholder="例：yangli（创建时定的那段）" style="text-transform:lowercase">
+  <label>管理密码</label>
+  <input type="password" id="mpw" placeholder="创建时设置的管理密码">
+  <button class="go" style="margin-top:16px;background:var(--soft);color:var(--navy);border:1px solid var(--line)" onclick="goManage()">进入管理 →</button>
+</div>
+
+<div style="text-align:center;padding:18px 0 40px;font-size:12.5px;color:var(--sub)">欢乐工具站 · 数据保存在本站 · 报名名单仅管理员可见 · 到期自动删除 · <a href="/">返回首页</a></div>
+</div>
+
+<script>
+var $ = function(id){ return document.getElementById(id); };
+$("aslug").addEventListener("input", function(){
+  var v = this.value.toLowerCase().replace(/[^a-z0-9-]/g,"");
+  this.value = v; $("slugPrev").textContent = v || "…";
+});
+$("mslug").addEventListener("input", function(){
+  this.value = this.value.toLowerCase().replace(/[^a-z0-9-]/g,"");
+});
+var TYPES = {"text":"文本","sel":"单选","mul":"多选","num":"数字","date":"日期"};
+function addRow(boxId){
+  var d = document.createElement("div");
+  d.className = "frow";
+  d.innerHTML = '<input class="fname" type="text" placeholder="字段名，例：乘车方式" maxlength="15">' +
+    '<select class="ftype"><option value="text">文本</option><option value="sel">单选</option><option value="mul">多选</option><option value="num">数字</option><option value="date">日期</option></select>' +
+    '<input class="fopts" type="text" placeholder="选项，逗号隔开（选单选/多选时填）" style="display:none">' +
+    '<span class="del" title="删除" onclick="this.parentNode.remove()">×</span>';
+  d.querySelector(".ftype").addEventListener("change", function(){
+    var isSel = this.value==="sel" || this.value==="mul";
+    d.querySelector(".fopts").style.display = isSel ? "" : "none";
+  });
+  document.getElementById(boxId).appendChild(d);
+}
+function collectRows(boxId){
+  var arr = [];
+  document.querySelectorAll("#"+boxId+" .frow").forEach(function(r){
+    var name = r.querySelector(".fname").value.trim();
+    if(!name) return;
+    var t = r.querySelector(".ftype").value;
+    var f = {k:name, t:t, req:false};
+    if(t==="sel"||t==="mul"){
+      var opts = r.querySelector(".fopts").value.split(/[,，]/).map(function(s){return s.trim();}).filter(Boolean);
+      if(opts.length<2) return;
+      f.opts = opts.slice(0,10);
+    }
+    arr.push(f);
+  });
+  return arr.slice(0,5);
+}
+function collectChecked(sel, name, lock){
+  var arr = [];
+  if(name) arr.push({k:name, t:"text", req:true, lock:true});
+  document.querySelectorAll(sel).forEach(function(c){
+    if(!c.checked) return;
+    var f = {k:c.value, t:c.getAttribute("data-t")||"text", req:false};
+    if(c.getAttribute("data-o")) f.opts = c.getAttribute("data-o").split(",");
+    arr.push(f);
+  });
+  return arr;
+}
+function createSys(){
+  var name=$("aname").value.trim(), slug=$("aslug").value.trim(), days=parseInt($("adays").value), pw=$("apw").value;
+  var btn=$("goBtn"), res=$("result");
+  function fail(m){ res.style.display="block"; res.innerHTML='<span class="bad">⚠️ '+m+'</span>'; }
+  if(!name || name.length<2) return fail("请填写活动名称（至少2个字）");
+  if(!/^[a-z0-9][a-z0-9-]{1,29}$/.test(slug)) return fail("系统网址需为 2-30 位小写字母/数字/连字符，且字母开头");
+  if(!(days>=1 && days<=90)) return fail("有效天数请在 1-90 之间");
+  if(!pw || pw.length<4) return fail("管理密码至少 4 位");
+  if(pw !== $("apw2").value) return fail("两次密码不一致");
+  var reserved=["api","new","admin","checkin","manage","fill","help","about","lib"];
+  if(reserved.indexOf(slug)>=0) return fail("该网址段是系统保留字，换一个");
+  var cap = parseInt($("acap").value)||0;
+  var end = $("aend").value ? new Date($("aend").value).getTime() : 0;
+  var rf = collectChecked(".rf", "姓名", true).concat(collectRows("rCustom"));
+  var cf = collectChecked(".cf", "姓名", true).concat(collectRows("cCustom"));
+  if(rf.length>10) return fail("报名字段共 "+rf.length+" 个，超过 10 个上限——字段越少大家填得越快");
+  btn.disabled=true; btn.textContent="创建中…";
+  fetch("/bm/api/new",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+    slug:slug, name:name, org:$("aorg").value.trim(), desc:$("adesc").value.trim(),
+    days:days, pw:pw, cap:cap, regEnd:end, rf:rf, cf:cf
+  })}).then(function(r){return r.json()}).then(function(d){
+    btn.disabled=false; btn.textContent="🚀 立即创建";
+    if(d.ok){
+      res.style.display="block";
+      res.innerHTML='✅ <span class="ok">创建成功！</span><br>报名地址：<b>https://tl.efcc.cc/bm/'+slug+'/</b><br>签到地址：<b>https://tl.efcc.cc/bm/'+slug+'/checkin</b><br>管理地址：<b>https://tl.efcc.cc/bm/'+slug+'/manage</b><br><span class="hint" style="display:block">三个地址现在就复制保存；管理页有二维码可直接投屏/打印，导出的表格存云端随时下载。'+(d.note||"")+'</span>';
+    } else fail(d.err||"创建失败，请稍后再试");
+  }).catch(function(e){ btn.disabled=false; btn.textContent="🚀 立即创建"; fail("网络异常："+e); });
+}
+function goManage(){
+  var slug=$("mslug").value.trim(), pw=$("mpw").value;
+  if(!slug||!pw){ alert("请填写网址段和密码"); return; }
+  fetch("/bm/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({slug:slug,pw:pw})})
+  .then(function(r){return r.json()}).then(function(d){
+    if(d.ok){ location.href="/bm/"+slug+"/manage"; }
+    else alert(d.err||"网址段或密码不对");
+  }).catch(function(e){ alert("网络异常："+e); });
+}
+</script>
+</body>
+</html>
