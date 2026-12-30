@@ -324,7 +324,9 @@ function fpReset(){
     btn.disabled = false; btn.textContent = "重置密码";
     if(d.ok){
       res.style.display = "block";
-      res.innerHTML = '✅ <span class="ok">重置成功！</span>新密码已生效，<a href="javascript:showView('login')">去登录 →</a>（用网址段'+(fpSlug?' '+fpSlug:'')+'和新密码进入管理）';
+      res.innerHTML = '✅ <span class="ok">重置成功！</span>新密码已生效，<a href="javascript:void(0)" id="fpGoLogin">去登录 →</a>';
+      var gl = document.getElementById("fpGoLogin"); if (gl) gl.onclick = function(){ showView("login"); };
+      res.innerHTML += '（用网址段'+(fpSlug?' '+fpSlug:'')+'和新密码进入管理）';
     } else {
       res.style.display = "block";
       res.innerHTML = '<span class="bad">⚠️ '+(d.err||"重置失败")+'</span>';
@@ -408,8 +410,10 @@ function createSys(){
     btn.disabled=false; btn.textContent="🚀 立即创建";
     if(d.ok){
       res.style.display="block";
-      res.innerHTML='✅ <span class="ok">创建成功！</span><br>报名地址：<b>https://tl.efcc.cc/bm/'+slug+'/</b><br>签到地址：<b>https://tl.efcc.cc/bm/'+slug+'/checkin</b><br>后台管理：<b>https://tl.efcc.cc/bm/'+slug+'/admin/</b><br><button class="go" style="margin-top:12px;padding:12px" onclick="goFreshAdmin(\''+slug+'\')">进入这套系统的后台管理 →</button><span class="hint" style="display:block">三个地址现在就复制保存；管理页有二维码可直接投屏/打印，导出的表格存云端随时下载。'+(d.note||"")+'</span>';
+      res.innerHTML='✅ <span class="ok">创建成功！</span><br>报名地址：<b>https://tl.efcc.cc/bm/'+slug+'/</b><br>签到地址：<b>https://tl.efcc.cc/bm/'+slug+'/checkin</b><br>后台管理：<b>https://tl.efcc.cc/bm/'+slug+'/admin/</b><br><button class="go" style="margin-top:12px;padding:12px" id="freshBtn" data-slug="'+slug+'">进入这套系统的后台管理 →</button><span class="hint" style="display:block">三个地址现在就复制保存；管理页有二维码可直接投屏/打印，导出的表格存云端随时下载。'+(d.note||"")+'</span>';
     } else fail(d.err||"创建失败，请稍后再试");
+    var fb = document.getElementById("freshBtn");
+    if (fb) fb.onclick = function(){ goFreshAdmin(fb.getAttribute("data-slug")); };
   }).catch(function(e){ btn.disabled=false; btn.textContent="🚀 立即创建"; fail("网络异常："+e); });
 }
 </script>
