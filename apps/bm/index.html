@@ -67,13 +67,13 @@ button.mini{padding:7px 14px;border-radius:99px;border:1px solid var(--line);bac
 <div class="topbar"><div class="wrap"><a class="brand" href="/"><span class="lamp"></span>欢乐工具站</a><nav><a href="/" id="backTop">← 返回工具站</a></nav></div></div>
 
 <div class="wrap">
+
+<!-- ═══ 视图一：门厅 ═══ -->
+<div id="vHome">
 <div class="hero">
   <h1>📋 在线报名签到系统</h1>
   <p>一分钟自建报名 + 扫码签到——培训、比赛、会议、活动通用<br>不用注册不用登录，自定义密码即可管理，到期数据自动删除</p>
 </div>
-
-<!-- ═══ 视图一：门厅 ═══ -->
-<div id="vHome">
   <div class="hall">
     <button class="door main" onclick="showView('new')">
       <span class="ico">🆕</span>
@@ -94,10 +94,7 @@ button.mini{padding:7px 14px;border-radius:99px;border:1px solid var(--line);bac
 
 <!-- ═══ 视图二：新建 ═══ -->
 <div id="vNew" style="display:none">
-  <div class="card" id="noticeCard" style="display:none">
-    <h2>📋 申请须知</h2>
-    <div id="noticeBody2" style="font-size:14px;line-height:2.2"></div>
-  </div>
+  <div style="height:26px"></div>
   <div class="card">
     <h2>🆕 新建一套报名签到系统 <span class="tag">免费 · 90天内有效</span></h2>
     <label>活动名称 <span>*</span></label>
@@ -180,10 +177,15 @@ button.mini{padding:7px 14px;border-radius:99px;border:1px solid var(--line);bac
       ④ 您凭管理密码随时看名单、人数统计；一键导出表格存到云端，随时下载（Excel 可直接打开）
     </div>
   </div>
+  <div class="card" id="noticeCard" style="display:none">
+    <h2>📋 申请须知</h2>
+    <div id="noticeBody2" style="font-size:14px;line-height:2.2"></div>
+  </div>
 </div>
 
 <!-- ═══ 视图三：免子域名登录 ═══ -->
 <div id="vLogin" style="display:none">
+  <div style="height:26px"></div>
   <div class="card">
     <h2>🔑 进入系统管理</h2>
     <p style="font-size:14px;color:var(--sub);line-height:2;margin-bottom:6px">输入您创建系统时设置的管理密码，系统自动找到您的报名签到系统——<b style="color:var(--navy)">不用输网址</b>。</p>
