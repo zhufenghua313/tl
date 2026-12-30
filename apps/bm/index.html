@@ -156,7 +156,7 @@ button.mini{padding:7px 14px;border-radius:99px;border:1px solid var(--line);bac
     <fieldset>
       <legend>📝 报名表默认字段（勾选=启用，姓名始终必填）</legend>
       <div id="rfBox">
-        <label class="chk"><input type="checkbox" checked disabled> 姓名（锁定必填）</label>
+        <label class="chk"><input type="checkbox" class="rf" value="姓名" checked> 姓名（可取消勾选，改用自定义字段）</label>
         <label class="chk"><input type="checkbox" class="rf" value="性别" checked> 性别</label>
         <label class="chk"><input type="checkbox" class="rf" value="年龄" checked> 年龄</label>
         <label class="chk"><input type="checkbox" class="rf" value="单位" checked> 单位 / 学校</label>
@@ -174,7 +174,7 @@ button.mini{padding:7px 14px;border-radius:99px;border:1px solid var(--line);bac
     <fieldset>
       <legend>✅ 签到表默认字段（现场扫码填写）</legend>
       <div>
-        <label class="chk"><input type="checkbox" checked disabled> 姓名（锁定必填）</label>
+        <label class="chk"><input type="checkbox" class="cf" value="姓名" checked> 姓名（可取消勾选，改用自定义字段）</label>
         <label class="chk"><input type="checkbox" class="cf" value="单位" checked> 单位 / 学校</label>
         <label class="chk"><input type="checkbox" class="cf" value="联系方式" checked> 联系方式（用于自动匹配报名名单）</label>
       </div>
