@@ -64,7 +64,7 @@ button.mini{padding:7px 14px;border-radius:99px;border:1px solid var(--line);bac
 </style>
 </head>
 <body>
-<div class="topbar"><div class="wrap"><a class="brand" href="/"><span class="lamp"></span>欢乐工具站</a><nav><a href="/" id="backTop">← 返回工具站</a></nav></div></div>
+<div class="topbar"><div class="wrap"><a class="brand" href="/"><span class="lamp"></span>欢乐工具站</a><nav><a href="/" id="backTop" style="display:none">← 返回首页</a></nav></div></div>
 
 <div class="wrap">
 
@@ -236,7 +236,8 @@ function showView(v){
   $("vNew").style.display  = v==="new"  ? "" : "none";
   $("vLogin").style.display= v==="login"? "" : "none";
   $("vForgot").style.display= v==="forgot"? "" : "none";
-  $("backTop").textContent = v==="home" ? "← 返回工具站" : "← 返回首页";
+  $("backTop").textContent = "← 返回首页";
+  $("backTop").style.display = v==="home" ? "none" : "";
   $("backTop").href = v==="home" ? "/" : "javascript:void(0)";
   $("backTop").onclick = v==="home" ? null : function(){ showView("home"); return false; };
   if(location.hash !== "#"+v) location.hash = v;
