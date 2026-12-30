@@ -275,11 +275,18 @@ function findSys(){
   .then(function(r){return r.json()}).then(function(d){
     btn.disabled = false; btn.textContent = "进入我的系统 →";
     if(d.ok && d.slugs && d.slugs.length===1){
+      try{ sessionStorage.setItem("bm_pw_"+d.slugs[0], pw) }catch(e){}
       location.href = "/bm/"+d.slugs[0]+"/manage";
     } else if(d.ok && d.slugs && d.slugs.length>1){
       res.style.display="block";
       res.innerHTML = '<span class="ok">✅ 找到 '+d.slugs.length+' 套系统（都用这个密码），点选进入：</span><div class="slugpick">'+
-        d.slugs.map(function(s){ return '<button onclick="location.href=\'/bm/'+s+'/manage\'">📋 /bm/'+s+'/</button>'; }).join("")+'</div>';
+        d.slugs.map(function(s){ return '<button class="spick" data-slug="'+s+'">📋 /bm/'+s+'/</button>'; }).join("")+'</div>';
+      Array.prototype.forEach.call(document.querySelectorAll(".spick"), function(b){
+        b.onclick = function(){
+          try{ sessionStorage.setItem("bm_pw_"+b.getAttribute("data-slug"), pw) }catch(e){}
+          location.href = "/bm/"+b.getAttribute("data-slug")+"/manage";
+        };
+      });
     } else {
       res.style.display="block";
       res.innerHTML = '<span class="bad">⚠️ '+(d.err||"没有找到匹配的系统")+'</span>';
@@ -380,7 +387,10 @@ function goFreshAdmin(slug){
   var pw = $("apw").value;
   fetch("/bm/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({slug:slug,pw:pw})})
   .then(function(r){return r.json()}).then(function(d){
-    if(d.ok) location.href = "/bm/"+slug+"/manage";
+    if(d.ok){
+      try{ sessionStorage.setItem("bm_pw_"+slug, pw) }catch(e){}
+      location.href = "/bm/"+slug+"/manage";
+    }
     else alert("自动进入失败，请从首页\u201c进入系统管理\u201d用刚设的密码登录");
   }).catch(function(){ location.href = "/bm/"+slug+"/manage"; });
 }
