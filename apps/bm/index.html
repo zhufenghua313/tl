@@ -128,6 +128,11 @@ button.mini{padding:7px 14px;border-radius:99px;border:1px solid var(--line);bac
     </div>
     <div class="row">
       <div>
+        <label>找回邮箱（选填，强烈建议填）</label>
+        <input type="text" id="aemail" maxlength="60" placeholder="例：zhangsan@qq.com">
+        <div class="hint">填了它，忘密码时可自助邮箱收码重置；不填则只能联系总管理员重置</div>
+      </div>
+      <div>
         <label>名额上限（0 = 不限）</label>
         <input type="number" id="acap" value="0" min="0" max="5000">
       </div>
@@ -193,9 +198,33 @@ button.mini{padding:7px 14px;border-radius:99px;border:1px solid var(--line);bac
     <button class="go" id="loginBtn" onclick="findSys()">进入我的系统 →</button>
     <div id="loginResult" style="display:none;margin-top:14px;font-size:14px;line-height:2"></div>
   </div>
-  <div class="steps" style="text-align:center">密码记不清？联系总管理员 13605449077，一分钟帮您重置</div>
+  <div class="steps" style="text-align:center">密码记不清？<a href="javascript:showView('forgot')">填过找回邮箱的可自助重置 →</a>&nbsp;&nbsp;没填邮箱：联系总管理员 13605449077</div>
 </div>
 
+<!-- ═══ 视图四：忘记密码自助找回 ═══ -->
+<div id="vForgot" style="display:none">
+  <div style="height:26px"></div>
+  <div class="card">
+    <h2>📮 忘记密码 · 邮箱找回</h2>
+    <div id="fpStep1">
+      <label>系统网址段（创建时定的那段） <span>*</span></label>
+      <input type="text" id="fslug" maxlength="30" placeholder="例：yangli" style="text-transform:lowercase">
+      <button class="go" id="fpBtn" onclick="fpSend()" style="margin-top:14px">发送验证码到找回邮箱 →</button>
+    </div>
+    <div id="fpStep2" style="display:none">
+      <div style="padding:12px;background:#EFF7EF;border:1px solid #BFE3CC;border-radius:10px;font-size:14px;line-height:1.9">✅ 验证码已发送至 <b id="fpMasked" style="color:var(--navy)"></b>（15 分钟内有效，请查收邮件）</div>
+      <label>邮箱验证码 <span>*</span></label>
+      <input type="text" id="fcode" maxlength="6" placeholder="6 位数字" style="letter-spacing:4px">
+      <label>新密码（至少6位） <span>*</span></label>
+      <input type="password" id="fpw" maxlength="30" placeholder="设置新的管理密码">
+      <label>再输一遍 <span>*</span></label>
+      <input type="password" id="fpw2" maxlength="30" placeholder="两次输入需一致">
+      <button class="go" id="fpBtn2" onclick="fpReset()" style="margin-top:14px">重置密码</button>
+    </div>
+    <div id="fpResult" style="display:none;margin-top:14px;font-size:14px;line-height:2"></div>
+    <div class="steps" style="margin-top:14px">网址段也忘了？联系总管理员 13605449077，报上活动名称即可查询。</div>
+  </div>
+</div>
 <div style="text-align:center;padding:18px 0 40px;font-size:12.5px;color:var(--sub)">欢乐工具站 · 数据保存在本站 · 报名名单仅管理员可见 · 到期自动删除 · <a href="/">返回首页</a></div>
 </div>
 
@@ -206,6 +235,7 @@ function showView(v){
   $("vHome").style.display = v==="home" ? "" : "none";
   $("vNew").style.display  = v==="new"  ? "" : "none";
   $("vLogin").style.display= v==="login"? "" : "none";
+  $("vForgot").style.display= v==="forgot"? "" : "none";
   $("backTop").textContent = v==="home" ? "← 返回工具站" : "← 返回首页";
   $("backTop").href = v==="home" ? "/" : "javascript:void(0)";
   $("backTop").onclick = v==="home" ? null : function(){ showView("home"); return false; };
@@ -214,7 +244,7 @@ function showView(v){
 }
 window.addEventListener("hashchange", function(){
   var h = location.hash.replace("#","");
-  if(h==="new"||h==="login"||h==="home") showView(h);
+  if(h==="new"||h==="login"||h==="home"||h==="forgot") showView(h);
 });
 if(location.hash==="#new"||location.hash==="#login") showView(location.hash.replace("#",""));
 
@@ -257,6 +287,50 @@ function findSys(){
   }).catch(function(e){ btn.disabled=false; btn.textContent="进入我的系统 →"; res.style.display="block"; res.innerHTML='<span class="bad">网络异常：'+e+'</span>'; });
 }
 $("lpw").addEventListener("keydown", function(e){ if(e.key==="Enter") findSys(); });
+
+/* ═══ 忘记密码两步找回 ═══ */
+var fpSlug = "";
+$("fslug").addEventListener("input", function(){
+  this.value = this.value.toLowerCase().replace(/[^a-z0-9-]/g,"");
+});
+function fpSend(){
+  var slug = $("fslug").value.trim();
+  if(!slug){ alert("请输入系统网址段"); return; }
+  var btn = $("fpBtn"), res = $("fpResult");
+  btn.disabled = true; btn.textContent = "发送中…";
+  fetch("/bm/api/forgot",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({slug:slug})})
+  .then(function(r){return r.json()}).then(function(d){
+    btn.disabled = false; btn.textContent = "发送验证码到找回邮箱 →";
+    if(d.ok){
+      fpSlug = slug;
+      $("fpMasked").textContent = d.masked;
+      $("fpStep1").style.display = "none";
+      $("fpStep2").style.display = "";
+    } else {
+      res.style.display = "block";
+      res.innerHTML = '<span class="bad">⚠️ '+(d.err||"发送失败")+'</span>';
+    }
+  }).catch(function(e){ btn.disabled=false; btn.textContent="发送验证码到找回邮箱 →"; res.style.display="block"; res.innerHTML='<span class="bad">网络异常：'+e+'</span>'; });
+}
+function fpReset(){
+  var code = $("fcode").value.trim(), pw = $("fpw").value;
+  var btn = $("fpBtn2"), res = $("fpResult");
+  if(!code || code.length!==6){ alert("请输入 6 位验证码"); return; }
+  if(!pw || pw.length<6){ alert("新密码至少 6 位"); return; }
+  if(pw !== $("fpw2").value){ alert("两次密码不一致"); return; }
+  btn.disabled = true; btn.textContent = "重置中…";
+  fetch("/bm/api/resetbycode",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({slug:fpSlug, code:code, new:pw})})
+  .then(function(r){return r.json()}).then(function(d){
+    btn.disabled = false; btn.textContent = "重置密码";
+    if(d.ok){
+      res.style.display = "block";
+      res.innerHTML = '✅ <span class="ok">重置成功！</span>新密码已生效，<a href="javascript:showView('login')">去登录 →</a>（用网址段'+(fpSlug?' '+fpSlug:'')+'和新密码进入管理）';
+    } else {
+      res.style.display = "block";
+      res.innerHTML = '<span class="bad">⚠️ '+(d.err||"重置失败")+'</span>';
+    }
+  }).catch(function(e){ btn.disabled=false; btn.textContent="重置密码"; res.style.display="block"; res.innerHTML='<span class="bad">网络异常：'+e+'</span>'; });
+}
 
 /* ═══ 建站表单逻辑（原样保留） ═══ */
 var TYPES = {"text":"文本","sel":"单选","mul":"多选","num":"数字","date":"日期"};
@@ -311,6 +385,8 @@ function createSys(){
   if(pw !== $("apw2").value) return fail("两次密码不一致");
   var reserved=["api","new","admin","checkin","manage","fill","help","about","lib"];
   if(reserved.indexOf(slug)>=0) return fail("该网址段是系统保留字，换一个");
+  var email = $("aemail").value.trim().toLowerCase();
+  if(email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail("找回邮箱格式不对");
   var cap = parseInt($("acap").value)||0;
   var end = $("aend").value ? new Date($("aend").value).getTime() : 0;
   var rf = collectChecked(".rf", "姓名", true).concat(collectRows("rCustom"));
@@ -319,7 +395,7 @@ function createSys(){
   btn.disabled=true; btn.textContent="创建中…";
   fetch("/bm/api/new",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
     slug:slug, name:name, org:$("aorg").value.trim(), desc:$("adesc").value.trim(),
-    days:days, pw:pw, cap:cap, regEnd:end, rf:rf, cf:cf
+    days:days, pw:pw, cap:cap, regEnd:end, email:email, rf:rf, cf:cf
   })}).then(function(r){return r.json()}).then(function(d){
     btn.disabled=false; btn.textContent="🚀 立即创建";
     if(d.ok){
