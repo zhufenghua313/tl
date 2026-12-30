@@ -416,16 +416,17 @@ function createSys(){
   btn.disabled=true; btn.textContent="创建中…";
   fetch("/bm/api/new",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
     slug:slug, name:name, org:$("aorg").value.trim(), desc:$("adesc").value.trim(),
-    days:days, pw:pw, cap:cap, regEnd:end, email:email, rf:rf, cf:cf
+    days:days, pw:pw, cap:cap, regEnd:end, email:email, rf:rf, cf:cf,
+    contact:{ name:$("acname")?$("acname").value.trim():"", phone:$("acphone")?$("acphone").value.trim():"" }
   })}).then(function(r){return r.json()}).then(function(d){
     btn.disabled=false; btn.textContent="🚀 立即创建";
     if(d.ok){
       res.style.display="block";
-      var burl='https://tl.efcc.cc/bm/'+slug+'/', curl=burl+'checkin', aurl=burl+'admin/';
+      var hurl='https://tl.efcc.cc/bm/'+slug+'/', burl=hurl+'register/', curl=hurl+'checkin', aurl=hurl+'admin/';
       function arRow(label, url){
         return '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding:10px 12px;background:#F4F7FB;border-radius:10px"><span style="font-size:13px;color:#5B6577;flex:none;width:64px">'+label+'</span><input readonly value="'+url+'" style="flex:1;min-width:180px;padding:7px 9px;border:1px solid #DCE6F2;border-radius:8px;font-size:13px;color:#1B4A7A;font-family:monospace" onclick="this.select()"><button class="cpb" style="flex:none;padding:7px 14px;border:none;border-radius:99px;background:#1B4A7A;color:#fff;font-size:12.5px;cursor:pointer;font-family:inherit">复制</button></div>';
       }
-      res.innerHTML='✅ <span class="ok">创建成功！</span>'+arRow("报名地址",burl)+arRow("签到地址",curl)+arRow("后台管理",aurl)
+      res.innerHTML='✅ <span class="ok">创建成功！</span>'+arRow("活动首页",hurl)+arRow("报名地址",burl)+arRow("签到地址",curl)+arRow("后台管理",aurl)
         +'<button class="go" style="margin-top:14px;padding:12px" id="freshBtn" data-slug="'+slug+'">进入这套系统的后台管理 →</button>'
         +'<span class="hint" style="display:block">三条地址现在就复制保存；管理页有二维码可直接投屏/打印，导出的表格是 Excel 文件、存云端随时下载。'+(d.note||"")+'</span>';
       Array.prototype.forEach.call(res.querySelectorAll('.cpb'), function(btn){
