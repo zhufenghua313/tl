@@ -1,0 +1,174 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>登录</title><link rel="icon" id="favLink" href=""><style>
+:root{--deep:#1B4A7A;--gold:#C9A227;--goldL:#E8BC4F;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:"Microsoft YaHei",sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;
+background:#f0f2f5;}
+.box{background:#fff;border:1px solid #d7dfea;border-radius:16px;
+padding:38px 34px;width:min(92vw,380px);text-align:center;box-shadow:0 12px 32px rgba(9,30,66,.12);}
+h1{color:#1B4A7A;font-size:22px;margin-bottom:6px;}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--goldL);margin-right:8px;
+animation:br 2s infinite;}
+@keyframes br{50%{opacity:.25;}}
+p{color:#5F7188;font-size:13.5px;margin-bottom:24px;}
+input{width:100%;padding:13px 16px;border-radius:10px;border:1.5px solid #d7dfea;
+background:#fff;color:#1B4A7A;font-size:15px;margin-bottom:14px;outline:none;text-align:center;letter-spacing:1px;}
+input:focus{border-color:#1B4A7A;}
+button{width:100%;padding:13px;border:none;border-radius:10px;cursor:pointer;font-size:15px;font-weight:bold;
+background:#1B4A7A;color:#fff;font-family:inherit;}
+button:hover{background:#153a61;}
+.err{color:#c0392b;margin-bottom:12px;font-size:13.5px;}
+a{color:#1B4A7A;font-size:12.5px;text-decoration:none;display:inline-block;margin-top:18px;}
+.tabs{display:flex;gap:6px;margin-bottom:16px;}
+.tab{flex:1;padding:10px 4px;border-radius:10px;border:1px solid #d7dfea;background:#fff;color:#5F7188;font-size:13px;cursor:pointer;font-family:inherit;font-weight:600;}
+.tab.on{background:linear-gradient(135deg,var(--gold),var(--goldL));color:#14213D;border-color:var(--gold);}
+form.pane{display:none;}form.pane.on{display:block;}
+.hint{color:#8A97A8;font-size:12px;margin-top:6px;line-height:1.6;}
+</style></head><body><nav style="position:fixed;top:0;left:0;right:0;z-index:50;background:#f0f2f5;backdrop-filter:blur(8px)"><div style="max-width:min(92vw,380px);margin:0 auto;padding:10px 0;display:flex;align-items:center;box-sizing:border-box"><a href="/" style="display:flex;align-items:center;gap:9px;color:#1B4A7A;font-weight:700;font-size:14.5px;letter-spacing:1.5px;text-decoration:none"><span style="width:9px;height:9px;border-radius:50%;background:#E34B4B;box-shadow:0 0 10px 2px rgba(227,75,75,.7);flex:none"></span>欢乐工具站</a></div></nav><a id="adminBtn" href="/apps/station-admin/index.html" style="display:none;position:fixed;top:12px;right:14px;font-size:14px;color:#5F7188;text-decoration:none;border:1px solid #d7dfea;padding:7px 14px;border-radius:99px;background:#fff;box-shadow:0 2px 8px rgba(9,30,66,.08)">🛠 后台管理</a><div class="box">
+<h1><span class="dot"></span><span id="pgTitle">登录</span></h1>
+<p id="pgSub">请输入进入密码</p>
+<div class="err" id="errBox" style="display:none"></div>
+
+<!-- 单密码模式（station / platform） -->
+<div id="paneSimple">
+<form method="POST" action="/soft/__auth" id="huanleForm" onsubmit="try{var c=document.getElementById('rpChk'),i=document.getElementById('huanlePw'),K=CFG.rpKey;if(c&&c.checked){localStorage.setItem(K,i.value)}else{localStorage.removeItem(K)}}catch(e){}return true;">
+<div style="position:relative">
+<input type="password" name="" placeholder="进入密码" autocomplete="new-password" id="huanlePw" required style="padding-right:56px;text-align:left">
+<button type="button" id="eyeBtn" tabindex="-1" onclick="var e=document.getElementById('huanlePw');e.type=e.type==='password'?'text':'password';this.textContent=e.type==='password'?'👁':'🙈';e.focus()" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:18px;padding:4px 2px;color:#8A97A8;line-height:1">👁</button>
+</div>
+<label style="display:flex;align-items:flex-start;justify-content:flex-start;gap:8px;color:#5F7188;font-size:12.5px;margin-bottom:10px;cursor:pointer;text-align:left"><input type="checkbox" id="rpChk" style="width:15px;height:15px;margin:1px 0 0;flex-shrink:0;cursor:pointer"> 记住密码（本机·下次自动填好）</label>
+<input type="hidden" name="next" id="nextSimple" value="">
+<button type="submit">进 入</button></form>
+<div style="margin-top:8px"><a id="forgotLink" href="#" style="font-size:12.5px">忘记密码？用邮箱重置</a></div>
+</div>
+
+<!-- 三页签模式（sports） -->
+<div id="paneTabs" style="display:none">
+<div class="tabs">
+<button type="button" class="tab on" data-t="class" onclick="sw('class')">🧑‍🏫 班主任</button>
+<button type="button" class="tab" data-t="scorer" onclick="sw('scorer')">📋 成绩录入员</button>
+<button type="button" class="tab" data-t="admin" onclick="sw('admin')">🛠 管理员</button>
+</div>
+<form method="POST" action="/soft/__auth" class="pane on" id="p-class">
+<input type="text" name="username" placeholder="用户名（如 yinianji1ban）" autocomplete="off" style="margin-bottom:8px" id="clsUser">
+<input type="password" name="pw_user" placeholder="账号密码" autocomplete="new-password" id="clsPw">
+<label style="display:flex;align-items:center;justify-content:center;gap:6px;color:#5F7188;font-size:12px;margin:6px 0 10px;cursor:pointer"><input type="checkbox" id="rpCls" style="width:14px;height:14px;margin:0;flex-shrink:0;cursor:pointer"> 记住账号密码（本机）</label>
+<input type="hidden" name="rt" value="class">
+<input type="hidden" name="next" id="nextCls" value="">
+<button type="submit">进 入</button>
+<div class="hint">本班报名表填写 · 查看成绩与各种表格</div>
+</form>
+<form method="POST" action="/soft/__auth" class="pane" id="p-scorer">
+<input type="text" name="username" placeholder="用户名（如 luquyuan1）" autocomplete="off" style="margin-bottom:8px" id="scrUser">
+<input type="password" name="pw_user" placeholder="账号密码" autocomplete="new-password" id="scrPw">
+<label style="display:flex;align-items:center;justify-content:center;gap:6px;color:#5F7188;font-size:12px;margin:6px 0 10px;cursor:pointer"><input type="checkbox" id="rpScr" style="width:14px;height:14px;margin:0;flex-shrink:0;cursor:pointer"> 记住账号密码（本机）</label>
+<input type="hidden" name="rt" value="scorer">
+<input type="hidden" name="next" id="nextScr" value="">
+<button type="submit" style="background:linear-gradient(135deg,#4A6DA7,#5B7EC4);color:#fff">进 入</button>
+<div class="hint">比赛当天录入各场次成绩与名次</div>
+</form>
+<form method="POST" action="/soft/__auth" class="pane" id="p-admin">
+<input type="text" name="username" placeholder="管理账号（总管理员留空）" autocomplete="off" style="margin-bottom:8px">
+<input type="password" name="" placeholder="密码 / 进入密码" autocomplete="new-password" id="admPw">
+<label style="display:flex;align-items:center;justify-content:center;gap:6px;color:#5F7188;font-size:12px;margin:6px 0 10px;cursor:pointer"><input type="checkbox" id="rpAdm" style="width:14px;height:14px;margin:0;flex-shrink:0;cursor:pointer"> 记住密码（本机）</label>
+<input type="hidden" name="rt" value="admin">
+<input type="hidden" name="next" id="nextAdm" value="">
+<button type="submit">进 入</button>
+<div class="hint">总管理员：只填进入密码（忘记可用邮箱重置）<br>程序管理员：填账号+密码（忘记密码请联系总管理员重置）</div>
+<div style="margin-top:8px"><a href="/soft/__auth/forgot?s=sports" style="font-size:12px;margin-top:0">总管理员忘记密码？用邮箱重置</a></div>
+</form>
+<a href="/">← 返回应用平台</a>
+</div>
+</div>
+<script>
+var QS = new URLSearchParams(location.search);
+var CFG = {
+  station:  { title:"平台后台登录",       sub:"请输入进入密码", icon:"%F0%9F%9B%A0", rpKey:"rp-station", pwName:"pw_station",  formId:"station-admin", forgotS:"station",  adminBtn:true,  tabs:false, fav:"cross" },
+  platform: { title:"程序制作平台登录",   sub:"请输入进入密码", icon:"%F0%9F%A7%B1", rpKey:"rp-factory", pwName:"pw_factory",  formId:"platform",      forgotS:"platform", adminBtn:false, tabs:false, fav:"plat" },
+  sports:   { title:"运动会管理系统登录", sub:"请选择身份登录", icon:"%F0%9F%8F%83", rpKey:"rp-huanle",  pwName:"pw_sports",   formId:"sports",        forgotS:"sports",   adminBtn:false, tabs:true,  fav:"emoji" }
+};
+var s = QS.get("s") || "sports";
+var c = CFG[s] || CFG.sports;
+
+/* 标题/副标题/表单字段名 */
+document.title = c.title;
+document.getElementById("pgTitle").textContent = c.title;
+document.getElementById("pgSub").textContent = c.sub;
+document.getElementById("huanlePw").name = c.pwName;
+document.getElementById("admPw").name = c.pwName;
+var nxt = QS.get("next") || "/apps/sports/home.html";
+document.getElementById("nextSimple").value = nxt;
+document.getElementById("nextCls").value = nxt;
+document.getElementById("nextScr").value = nxt;
+document.getElementById("nextAdm").value = nxt;
+
+/* 模式切换 */
+document.getElementById("paneSimple").style.display = c.tabs ? "none" : "";
+document.getElementById("paneTabs").style.display = c.tabs ? "" : "none";
+document.getElementById("adminBtn").style.display = c.adminBtn ? "" : "none";
+document.getElementById("forgotLink").href = "/soft/__auth/forgot?s=" + c.forgotS;
+
+/* favicon（与拼页同款三态） */
+var _favEmoji = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316233b'/%3E%3Ctext x='32' y='42' font-size='32' text-anchor='middle'%3E" + c.icon + "%3C/text%3E%3C/svg%3E";
+var _favPlat = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2314213D'/%3E%3Cg fill='none' stroke='%23E8BC4F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8l8-4 8 4-8 4-8-4z'/%3E%3Cpath d='M4 8v8l8 4 8-4V8'/%3E%3Cpath d='M12 12v8'/%3E%3C/g%3E%3C/svg%3E";
+var _favCross = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316233b'/%3E%3Cg stroke-linecap='round' fill='none'%3E%3Cpath d='M19 17L45 43' stroke='%23E8BC4F' stroke-width='6'/%3E%3Cpath d='M45 43l7 7' stroke='%23E8BC4F' stroke-width='10'/%3E%3Cpath d='M45 17L19 43' stroke='%239FB2D6' stroke-width='6'/%3E%3Ccircle cx='45' cy='17' r='7' stroke='%239FB2D6' stroke-width='5'/%3E%3Cpath d='M19 43l-6 6' stroke='%239FB2D6' stroke-width='10'/%3E%3C/g%3E%3C/svg%3E";
+document.getElementById("favLink").href = c.fav === "plat" ? _favPlat : c.fav === "cross" ? _favCross : _favEmoji;
+
+/* 错误提示 */
+var err = QS.get("err");
+if (err) { var eb = document.getElementById("errBox"); eb.textContent = err; eb.style.display = ""; }
+
+/* 记住密码（v4.27f 站长方案：自己管记住密码，不靠浏览器） */
+if (!c.tabs) {
+  var K = c.rpKey;
+  var i = document.getElementById('huanlePw'), ck = document.getElementById('rpChk');
+  var saved = null; try { saved = localStorage.getItem(K); } catch (e) {}
+  if (saved) { i.value = saved; ck.checked = true; } else { i.value = ''; }
+  /* 浏览器自动填充晚到会盖掉本站记住的值：900ms/1400ms 双次纠偏回本站存的值 */
+  setTimeout(function(){ if (saved && ck.checked && i.value !== saved) { i.value = saved; } }, 900);
+  setTimeout(function(){ if (saved && ck.checked && i.value !== saved) { i.value = saved; } }, 1400);
+  document.getElementById('huanleForm').addEventListener('submit', function(){
+    try { if (ck.checked) localStorage.setItem(K, i.value); else localStorage.removeItem(K); } catch (e) {}
+  });
+}
+
+/* 三页签切换（与拼页同款） */
+function sw(t){
+  var tabs=document.querySelectorAll('.tab');
+  for(var i=0;i<tabs.length;i++){tabs[i].className='tab'+(tabs[i].getAttribute('data-t')===t?' on':'');}
+  var panes=document.querySelectorAll('form.pane');
+  for(var j=0;j<panes.length;j++){panes[j].className='pane'+(('p-'+t)===panes[j].id?' on':'');}
+}
+if (c.tabs) {
+/* v4.27f 站长方案：记住密码自己做主（勾=本机记住自动填，不勾=清干净）——运动会三页签版 */
+(function(){
+  function gid(x){return document.getElementById(x)}
+  function rd(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function wr(k,v){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
+  var s1=rd('rp-sports-class'),s2=rd('rp-sports-scorer'),s3=rd('rp-huanle');
+  ['clsUser','scrUser','admPw','clsPw','scrPw'].forEach(function(id){var e=gid(id);if(e)e.value='';});/* 进场先清浏览器自动填的 */
+  addEventListener('load',function(){setTimeout(function(){
+    if(gid('rpAdm').checked&&s3&&gid('admPw').value!==s3){gid('admPw').value=s3;}
+  },900);});
+  addEventListener('load',function(){setTimeout(function(){
+    if(!gid('rpCls').checked){gid('clsUser').value='';gid('clsPw').value='';}
+    if(!gid('rpScr').checked){gid('scrUser').value='';gid('scrPw').value='';}
+    if(!gid('rpAdm').checked){gid('admPw').value='';}
+  },1200);});
+  if(s1){try{var o=JSON.parse(s1);gid('clsUser').value=o.u||'';gid('clsPw').value=o.p||'';gid('rpCls').checked=true;}catch(e){}}
+  if(s2){try{var o2=JSON.parse(s2);gid('scrUser').value=o2.u||'';gid('scrPw').value=o2.p||'';gid('rpScr').checked=true;}catch(e){}}
+  if(s3){gid('admPw').value=s3;gid('rpAdm').checked=true;}
+  gid('p-class').addEventListener('submit',function(){
+    wr('rp-sports-class',gid('rpCls').checked?JSON.stringify({u:gid('clsUser').value,p:gid('clsPw').value}):null);
+  });
+  gid('p-scorer').addEventListener('submit',function(){
+    wr('rp-sports-scorer',gid('rpScr').checked?JSON.stringify({u:gid('scrUser').value,p:gid('scrPw').value}):null);
+  });
+  gid('p-admin').addEventListener('submit',function(){
+    wr('rp-huanle',gid('rpAdm').checked?gid('admPw').value:null);
+  });
+})();
+}
+</script>
+</body></html>

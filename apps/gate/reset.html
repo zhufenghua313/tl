@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>设置新密码</title><style>
+:root{--deep:#14213D;--gold:#D9A521;--goldL:#E8BC4F;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:"Microsoft YaHei",sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;
+background:#f0f2f5;}
+.box{background:#fff;border:1px solid #d7dfea;border-radius:16px;
+padding:38px 34px;width:min(92vw,380px);text-align:center;box-shadow:0 12px 32px rgba(9,30,66,.12);}
+h1{color:#fff;font-size:21px;margin-bottom:6px;}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--goldL);margin-right:8px;animation:br 2s infinite;}
+@keyframes br{50%{opacity:.25;}}
+p{color:#5F7188;font-size:13px;margin-bottom:20px;}
+input{width:100%;padding:13px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.2);
+background:rgba(255,255,255,.08);color:#fff;font-size:15px;margin-bottom:14px;outline:none;text-align:center;}
+button{width:100%;padding:13px;border:none;border-radius:10px;font-size:15px;font-weight:bold;cursor:pointer;
+background:linear-gradient(135deg,var(--gold),var(--goldL));color:#14213D;font-family:inherit;}
+.msg{font-size:13.5px;margin-bottom:14px;border-radius:8px;padding:10px;}
+.msg.ok{color:#7FE0A8;background:rgba(46,125,79,.15);}
+.msg.err{color:#E88;background:rgba(176,58,46,.15);}
+a{color:var(--goldL);font-size:12.5px;text-decoration:none;display:inline-block;margin-top:16px;opacity:.8;}
+</style></head><body><nav style="position:fixed;top:0;left:0;right:0;z-index:50;background:#f0f2f5;backdrop-filter:blur(8px)"><div style="max-width:900px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;box-sizing:border-box"><a href="/" style="display:flex;align-items:center;gap:9px;color:#1B4A7A;font-weight:700;font-size:14.5px;letter-spacing:1.5px;text-decoration:none"><span style="width:9px;height:9px;border-radius:50%;background:#E34B4B;box-shadow:0 0 10px 2px rgba(227,75,75,.7);flex:none"></span>欢乐工具站</a><span style="display:flex;gap:8px"><a href="/share/admin.html" style="font-size:13.5px;color:#1B4A7A;text-decoration:none;border:1px solid rgba(27,74,122,.3);padding:6px 14px;border-radius:99px;background:#fff;font-weight:600;white-space:nowrap">⚙️ 后台管理</a><a href="/" style="font-size:13.5px;color:#1B4A7A;text-decoration:none;border:1px solid rgba(27,74,122,.3);padding:6px 14px;border-radius:99px;background:#fff;font-weight:600;white-space:nowrap">← 返回工具站</a></span></div></nav><div class="box">
+<h1><span class="dot"></span>设置新密码</h1>
+<p>来自邮件的重置链接 · 15分钟内有效</p>
+<div class="msg" id="msgBox" style="display:none"></div>
+<form method="POST" action="/soft/__auth/reset" id="resetForm">
+<input type="hidden" name="token" id="tokenField" value="">
+<input type="password" name="newpw" minlength="6" placeholder="新密码（至少6位）" autocomplete="new-password" required>
+<button type="submit">保存新密码</button></form>
+<a id="backLink" href="/apps/sports/index.html">← 返回登录</a>
+</div>
+<script>
+var QS = new URLSearchParams(location.search);
+var NAMES = { station:"欢乐工具站·平台总后台", platform:"程序制作平台", sports:"运动会管理系统" };
+var BACKS = { station:"/apps/station-admin/index.html", platform:"/apps/platform/index.html", sports:"/apps/sports/index.html" };
+var s = QS.get("s") || "sports";
+var rn = NAMES[s] || NAMES.sports;
+document.title = rn + " · 设置新密码";
+document.getElementById("tokenField").value = QS.get("token") || "";
+document.getElementById("backLink").href = BACKS[s] || BACKS.sports;
+var okMsg = QS.get("ok"), errMsg = QS.get("err");
+var mb = document.getElementById("msgBox");
+if (okMsg || errMsg) {
+  mb.className = "msg " + (okMsg ? "ok" : "err");
+  mb.textContent = okMsg || errMsg;
+  mb.style.display = "";
+}
+/* 保存成功后回登录页（页面 JS 兜底跳转，worker 侧也有提示逻辑） */
+document.getElementById("resetForm").addEventListener("submit", function(){ try { sessionStorage.setItem("gate_reset_ok", s); } catch(e){} });
+</script>
+</body></html>
