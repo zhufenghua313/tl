@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>重置共享站后台密码</title><style>
+body{font-family:"Microsoft YaHei",sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f0f2f5;}
+.box{background:#fff;border:1px solid #d7dfea;border-radius:16px;padding:36px 30px;width:min(92vw,400px);text-align:center;box-shadow:0 12px 32px rgba(9,30,66,.12);}
+h1{color:#fff;font-size:19px;margin-bottom:16px;}p{color:#5F7188;font-size:13px;margin-bottom:14px;}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-size:15px;margin-bottom:12px;outline:none;text-align:center;}
+button{width:100%;padding:12px;border:none;border-radius:10px;cursor:pointer;font-size:15px;font-weight:bold;background:linear-gradient(135deg,#D9A521,#E8BC4F);color:#14213D;}
+.bad{padding:40px 0;color:#5B6577;font-size:15px;}
+</style></head><body><nav style="position:fixed;top:0;left:0;right:0;z-index:50;background:#f0f2f5;backdrop-filter:blur(8px)"><div style="max-width:900px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;box-sizing:border-box"><a href="/" style="display:flex;align-items:center;gap:9px;color:#1B4A7A;font-weight:700;font-size:14.5px;letter-spacing:1.5px;text-decoration:none"><span style="width:9px;height:9px;border-radius:50%;background:#E34B4B;box-shadow:0 0 10px 2px rgba(227,75,75,.7);flex:none"></span>欢乐工具站</a><span style="display:flex;gap:8px"><a href="/share/admin.html" style="font-size:13.5px;color:#1B4A7A;text-decoration:none;border:1px solid rgba(27,74,122,.3);padding:6px 14px;border-radius:99px;background:#fff;font-weight:600;white-space:nowrap">⚙️ 后台管理</a><a href="/" style="font-size:13.5px;color:#1B4A7A;text-decoration:none;border:1px solid rgba(27,74,122,.3);padding:6px 14px;border-radius:99px;background:#fff;font-weight:600;white-space:nowrap">← 返回工具站</a></span></div></nav><div class="box"><h1>🔑 重置共享站后台密码</h1>
+<form method="POST" id="resetForm" action="">
+<input type="password" name="new" placeholder="新密码（至少6位）" minlength="6" autocomplete="new-password" required>
+<button type="submit">保存新密码</button></form></div>
+<script>
+var QS = new URLSearchParams(location.search);
+var tok = QS.get("tok") || "";
+/* 无有效链接标记时提示（worker 侧校验兜底） */
+if (!tok) { document.body.innerHTML = '<div class="bad">链接无效或已过期</div>'; }
+document.getElementById("resetForm").action = "/share/__admin/reset?tok=" + encodeURIComponent(tok);
+</script></body></html>
