@@ -2,12 +2,29 @@
 <h1>📁 文件分享站</h1><p>输入提取码可以下载文件，<br>输入删除码可以删除文件。</p><p style="margin-top:8px;font-size:13.5px;color:#8a6d1f;background:#fff7e0;border:1px solid #f5d98a;border-radius:8px;padding:8px 12px;line-height:1.8">⏳ 点“提 交”后服务器要跑一趟网盘取件，约几秒——请耐心等页面跳转，<b>不要重复点击</b></p><p style="margin-top:10px;font-size:14px;color:#5F7188;display:none" id="ddRow">⏳ 文件上传后默认保存 <b style="color:#8a6d1f" id="ddSpan"></b> 天</p>
 <div class="err" id="errBox" style="display:none"></div>
 <form method="POST" action="/share" onsubmit="var b=this.querySelector('button[type=submit]');if(b.disabled)return false;b.disabled=true;b.textContent='验证中…请稍候';"><input type="password" name="pw" placeholder="请在这里输入" autocomplete="new-password" autofocus required><button type="submit">提 交</button></form>
+<p style="margin-top:14px;font-size:16px;display:none" id="askLine">提取码/删除码请联系文件分享人获取</p>
+<div style="margin-top:18px;padding-top:16px;border-top:1px solid #d7dfea">
+<a href="/share/up" style="display:block;text-align:center;padding:12px;border-radius:11px;background:#fff;color:#1B4A7A;border:1.5px solid rgba(27,74,122,.3);text-decoration:none;font-weight:700;font-size:18px" id="upBtn">📤 点此去上传并分享文件</a>
+<p style="font-size:14px;color:#5F7188;margin-top:8px;margin-bottom:0" id="upNote">⏳ 文件上传后默认保存 <b style="color:#8a6d1f" class="ddVal">7</b> 天</p>
+<p style="font-size:15px;margin-top:8px;margin-bottom:0;display:none" id="upNoteErr">上传文件并自己设置提取码和删除码</p>
+</div>
 </div><script>
 var QS = new URLSearchParams(location.search);
 var dd = QS.get("dd");
-if (dd) { document.getElementById("ddSpan").textContent = dd; document.getElementById("ddRow").style.display = ""; }
+if (dd) {
+  document.getElementById("ddSpan").textContent = dd;
+  document.getElementById("ddRow").style.display = "";
+  var dv = document.querySelector(".ddVal"); if (dv) dv.textContent = dd;
+}
 var err = QS.get("err");
-if (err) { var eb = document.getElementById("errBox"); eb.textContent = err; eb.style.display = ""; }
+if (err) {
+  var eb = document.getElementById("errBox"); eb.textContent = err; eb.style.display = "";
+  /* 错码/过期场景：显示"联系分享人"提示+切换上传按钮文案（与原版错码页一致） */
+  document.getElementById("askLine").style.display = "";
+  document.getElementById("upBtn").textContent = "📤 我要分享文件";
+  document.getElementById("upNote").style.display = "none";
+  document.getElementById("upNoteErr").style.display = "";
+}
 /* 防浏览器自动填旧码：进场清空（人打字不受影响） */
 (function(){var i=document.querySelector('input[name=pw]');if(i){var c=function(){i.value=''};setTimeout(c,50);setTimeout(c,300);addEventListener('load',function(){setTimeout(c,150)})}})();
 </script></body></html>
