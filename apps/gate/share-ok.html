@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>文件分享站 · 分享成功</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316233b'/%3E%3Cpath d='M13 21a4 4 0 0 1 4-4h10.5l4.5 5.5H47a4 4 0 0 1 4 4V43a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4z' fill='%23E8BC4F'/%3E%3Cpath d='M13 27h38' stroke='%2316233b' stroke-width='1.6' opacity='.35'/%3E%3C/svg%3E"><link rel="stylesheet" href="/apps/gate/share.css"></head><body><nav style="width:100%;max-width:496px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;box-sizing:border-box"><a href="/" style="display:flex;align-items:center;gap:9px;color:#1B4A7A;font-weight:700;font-size:14.5px;letter-spacing:1.5px;text-decoration:none"><span style="width:9px;height:9px;border-radius:50%;background:#E34B4B;box-shadow:0 0 10px 2px rgba(227,75,75,.7);flex:none"></span>欢乐工具站</a></nav><div class="box" style="width:min(94vw,440px)">
+<h1>✅ 分享成功</h1>
+<div class="file" style="margin:14px 0"><div class="fi">📄</div><div class="fn"><b id="fName"></b><span id="fMeta"></span></div></div>
+<div style="background:rgba(217,165,33,.12);border:1px solid rgba(217,165,33,.4);border-radius:10px;padding:12px 14px;margin-bottom:10px;text-align:center"><span style="color:#4a5a70;font-size:12px">提取码（发给要下载的人）</span><br><b id="fDl" style="color:#1B4A7A;font-size:19px;letter-spacing:2px"></b></div>
+<div style="background:rgba(176,58,46,.15);border:1px solid rgba(176,58,46,.5);border-radius:10px;padding:12px 14px;margin-bottom:16px;text-align:center"><span style="color:#4a5a70;font-size:12px">删除码（删除用）</span><br><b id="fDel" style="color:#A93226;font-size:19px;letter-spacing:2px"></b></div>
+<p style="font-size:12.5px;margin-bottom:10px">共享地址：<b style="color:#8a6d1f">tl.efcc.cc/share</b>（发这一个就够了）<br>删除码用掉后文件和两码一起销毁；到期自动清时两码同步失效</p>
+<p style="font-size:14.5px;line-height:1.8;color:#5F7188;text-align:left;margin-bottom:12px;padding:9px 11px;background:#F4F7FB;border:1px solid #d7dfea;border-radius:8px" id="fNote">📌 文件保存有效期 <span id="fDd"></span> 天，到期自动清理——想留请提前下载。上传过程中的断线、中断等造成的传输损失本站不负责——文件较大时请耐心等待并避免切换网络。</p>
+</div>
+<script>
+var QS = new URLSearchParams(location.search);
+var esc = function(s){ var d = document.createElement("div"); d.textContent = s || ""; return d.innerHTML; };
+document.getElementById("fName").innerHTML = esc(QS.get("name"));
+document.getElementById("fMeta").textContent = (QS.get("sizekb") || "?") + " KB · 归档于 " + (QS.get("dir") || "") + (QS.get("store") === "r2" ? " · 快道" : " · 慢道");
+document.getElementById("fDl").textContent = QS.get("dl") || "";
+document.getElementById("fDel").textContent = QS.get("del") || "";
+document.getElementById("fDd").textContent = QS.get("dd") || "7";
+</script></body></html>

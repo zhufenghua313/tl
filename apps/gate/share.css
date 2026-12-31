@@ -1,0 +1,22 @@
+:root{--deep:#1B4A7A;--gold:#C9A227;--goldL:#E8BC4F;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:"Microsoft YaHei",sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f0f2f5;}
+.box{background:#fff;border:1px solid #d7dfea;border-radius:16px;padding:36px 30px;width:min(94vw,460px);box-shadow:0 12px 32px rgba(9,30,66,.12);}
+h1{color:#1B4A7A;font-size:30px;margin-bottom:10px;text-align:center;}
+h1::before{content:'';display:block;width:44px;height:6px;background:#C9A227;border-radius:3px;margin:0 auto 14px;}
+p{color:#5F7188;font-size:17px;margin-bottom:18px;text-align:center;line-height:1.9;}
+input{width:100%;padding:15px 16px;border-radius:10px;border:1.5px solid #d7dfea;background:#fff;color:#1B4A7A;font-size:19px;margin-bottom:14px;outline:none;text-align:center;letter-spacing:1px;}
+input:focus{border-color:#1B4A7A;}
+button{width:100%;padding:15px;border:none;border-radius:10px;cursor:pointer;font-size:18px;font-weight:bold;background:#1B4A7A;color:#fff;}
+button:hover{background:#153a61;}
+.err{color:#c0392b;margin-bottom:12px;font-size:16.5px;text-align:center;}
+.file{display:flex;align-items:center;flex-wrap:wrap;row-gap:8px;gap:12px;background:#F4F7FB;border:1px solid #d7dfea;border-radius:12px;padding:14px 16px;margin-bottom:10px;}/*v6.9e:允许换行；2026-11-27浅色化*/
+.file .fi{width:34px;height:34px;flex:0 0 34px;font-size:24px;line-height:1;overflow:hidden;display:flex;align-items:center;justify-content:center;}/*v6.9c:图标加硬尺寸牢笼——MuMu的WebView字体把emoji撑爆导致挤压文件名*/
+input[type=checkbox]{width:19px;height:19px;padding:0;margin:0 4px 0 0;flex-shrink:0;text-align:left;accent-color:#1B4A7A;}/*v6.9d:复选框免疫全宽input样式——真凶是它355px宽吃掉整行*/
+.file .fn{flex:1 1 120px;min-width:0;overflow:hidden;}.file a,.file button{white-space:nowrap;flex-shrink:0;width:auto;}/*v6.9f:行内小按钮免疫全局button{width:100%}——同复选框病根*/
+.file .fn b{color:#1B4A7A;font-size:18px;display:block;word-break:break-all;}
+.file .fn span{color:#5F7188;font-size:15px;}
+.file a{flex-shrink:0;display:inline-block;padding:11px 20px;border-radius:9px;background:#1B4A7A;color:#fff;font-weight:700;font-size:16.5px;text-decoration:none;}
+.file a:hover{background:#153a61;}
+.note{color:#5F7188;font-size:15px;margin-top:16px;text-align:center;line-height:1.8;}
+/* 2026-11-29 清爽化：body 转浅灰白，白系内联逐条精确换浅色（金色元素保金改深金） */
