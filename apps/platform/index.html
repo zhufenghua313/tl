@@ -2,250 +2,234 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>程序制作平台 · 工地</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2314213D'/%3E%3Cg fill='none' stroke='%23E8BC4F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8l8-4 8 4-8 4-8-4z'/%3E%3Cpath d='M4 8v8l8 4 8-4V8'/%3E%3Cpath d='M12 12v8'/%3E%3C/g%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>程序制作平台 · GitHub 工作台</title>
 <style>
-  :root{
-    --deep:#14213D; --deep2:#1B2A4A; --deep3:#2A4370;
-    --gold:#D9A521; --goldL:#E8BC4F; --goldXL:#F2D57E;
-    --bg:#F4F6FA; --card:#FFFFFF; --line:#DFE4EC;
-    --ink:#1A2233; --sub:#5B6577;
-  }
-  *{box-sizing:border-box;margin:0;padding:0;}
-  body{font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;}
-  a{text-decoration:none;color:inherit;}
-
-  nav{position:sticky;top:0;z-index:50;background:rgba(20,33,61,.92);backdrop-filter:blur(10px);border-bottom:1px solid rgba(217,165,33,.25);}
-  .nav-in{max-width:1060px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
-  .brand{display:flex;align-items:center;gap:10px;color:#fff;font-size:17px;}
-  .brand b{font-weight:600;letter-spacing:1px;}
-  .brand span{font-size:12px;color:rgba(255,255,255,.45);font-family:Calibri,Arial;}
-  .lamp{width:10px;height:10px;border-radius:50%;background:var(--goldL);box-shadow:0 0 8px var(--goldL);animation:br 2s infinite;}
-  @keyframes br{50%{opacity:.35;}}
-  .back-home{color:var(--goldL);font-size:13.5px;opacity:.85;}
-  .nav-right{display:flex;align-items:center;gap:12px;}
-  .btn-out{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:9px;font-size:13px;padding:6px 12px;cursor:pointer;font-family:inherit;}
-
-  .hero{background:linear-gradient(120deg,var(--deep) 0%,var(--deep2) 60%,var(--deep3) 100%);color:#fff;padding:52px 20px 46px;text-align:center;position:relative;overflow:hidden;}
-  .hero::before{content:"";position:absolute;left:-70px;top:-70px;width:240px;height:240px;border-radius:50%;background:rgba(217,165,33,.10);}
-  .hero::after{content:"";position:absolute;right:-60px;bottom:-80px;width:220px;height:220px;border-radius:50%;background:rgba(217,165,33,.08);}
-  .hero h1{font-size:30px;letter-spacing:2px;margin-bottom:12px;}
-  .hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--gold),var(--goldXL));-webkit-background-clip:text;background-clip:text;color:transparent;}
-  .hero p{font-size:14.5px;color:rgba(255,255,255,.65);line-height:1.9;}
-
-  .wrap{max-width:1060px;margin:-26px auto 0;padding:0 20px 60px;position:relative;z-index:2;}
-  .sec{margin-bottom:26px;}
-  .sec-title{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:17px;color:var(--deep);font-weight:600;}
-  .sec-title::before{content:"";width:4px;height:18px;background:var(--gold);border-radius:2px;}
-
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;}
-  .brick{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 3px 14px rgba(20,33,61,.06);}
-  .brick h3{font-size:16px;margin-bottom:6px;display:flex;align-items:center;gap:8px;}
-  .tag{display:inline-block;font-size:11.5px;padding:3px 10px;border-radius:999px;font-weight:600;}
-  .tag.on{background:rgba(46,125,79,.12);color:#2E7D4F;}
-  .tag.wait{background:rgba(217,165,33,.14);color:#A87D14;}
-  .brick p{font-size:13.5px;color:var(--sub);line-height:1.8;}
-
-  .product{display:flex;flex-wrap:wrap;align-items:center;gap:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 3px 14px rgba(20,33,61,.06);}
-  /* v1.1 修：flex-wrap 让运动会卡的流程区(100%宽)换行到底部——
-     之前无 wrap，流程区与文字列同行争宽，把标题挤成一字一行竖排（站长 12:41 截图指正） */
-  .product .flow-row{flex-basis:100%;}
-  .product .icon{width:54px;height:54px;border-radius:14px;background:linear-gradient(135deg,var(--deep),var(--deep3));display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;}
-  .product .info{flex:1;min-width:0;}
-  .product h3{font-size:17px;margin-bottom:4px;}
-  .product p{font-size:13.5px;color:var(--sub);line-height:1.7;}
-  .product .enter{flex-shrink:0;background:linear-gradient(135deg,var(--gold),var(--goldL));color:var(--deep);font-weight:600;font-size:14px;padding:11px 22px;border-radius:10px;white-space:nowrap;}
-  .mods{font-size:12.5px;color:var(--sub);margin-top:6px;}
-  .mods b{color:#2E7D4F;}
-
-  footer{background:var(--deep);color:#8E99AF;text-align:center;padding:26px 16px;font-size:12.5px;line-height:2;letter-spacing:.5px;}
-
-  @media(max-width:640px){
-    .hero h1{font-size:24px;}
-    .product{flex-direction:column;align-items:stretch;text-align:center;}
-    .product .icon{margin:0 auto;}
-    .product .enter{width:100%;}
-  }
+:root{--deep:#0E2A47;--deep3:#1B4A7A;--gold:#D9A521;--gold2:#F0C24B;--bg:#F5F1E6;--card:#FFFDF6;--line:#E5DCC3;--ok:#2E7D32;--err:#B3402A;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(170deg,#F7F3E8,#EFE9D8);min-height:100vh;color:var(--deep);}
+.top{background:linear-gradient(150deg,var(--deep) 0%,var(--deep3) 78%,#2A5E96 100%);color:#fff;padding:18px 20px 14px;position:sticky;top:0;z-index:50;box-shadow:0 4px 18px rgba(14,42,71,.28);}
+.top h1{font-size:19px;letter-spacing:1px;display:flex;align-items:center;gap:9px;}
+.top h1 .dot{width:8px;height:8px;border-radius:50%;background:var(--gold2);box-shadow:0 0 8px var(--gold2);animation:brea 2.4s ease-in-out infinite;}
+@keyframes brea{0%,100%{opacity:1}50%{opacity:.45}}
+.top p{font-size:12.5px;color:#C7D6E8;margin-top:4px;letter-spacing:.5px;}
+.wrap{max-width:860px;margin:0 auto;padding:16px 14px 60px;}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px;box-shadow:0 3px 14px rgba(14,42,71,.06);}
+.card h2{font-size:15.5px;color:var(--deep3);display:flex;align-items:center;gap:8px;margin-bottom:12px;border-left:4px solid var(--gold);padding-left:10px;}
+.diag{font-size:13.5px;line-height:1.9;}
+.diag .st{display:inline-block;padding:1px 9px;border-radius:20px;font-size:12px;font-weight:600;margin-right:6px;}
+.st.ok{background:#E4F2E4;color:var(--ok);} .st.err{background:#F7E5E0;color:var(--err);}
+.repo{display:flex;align-items:center;justify-content:space-between;padding:13px 14px;border:1px solid var(--line);border-radius:11px;margin-top:9px;background:#FFFEF9;cursor:pointer;transition:.15s;}
+.repo:hover{border-color:var(--gold);box-shadow:0 6px 18px rgba(217,165,33,.14);}
+.repo b{font-size:14.5px;color:var(--deep3);}
+.repo span{font-size:12px;color:#8A7B52;}
+.crumbs{display:flex;flex-wrap:wrap;gap:4px;font-size:13px;margin-bottom:10px;color:var(--deep3);}
+.crumbs a{color:var(--deep3);text-decoration:none;padding:2px 7px;background:#F3EDDC;border-radius:7px;}
+.crumbs a:hover{background:var(--gold2);}
+.fitem{display:flex;align-items:center;gap:9px;padding:11px 12px;border-bottom:1px dashed var(--line);cursor:pointer;font-size:14px;}
+.fitem:hover{background:#FBF7EA;}
+.fitem .ico{width:22px;text-align:center;}
+.fitem .meta{margin-left:auto;font-size:11.5px;color:#9A9276;}
+textarea.ed{width:100%;min-height:340px;font-family:ui-monospace,Consolas,monospace;font-size:12.8px;line-height:1.65;border:1px solid var(--line);border-radius:11px;padding:12px;background:#FFFDF2;color:#22303E;resize:vertical;white-space:pre;overflow:auto;}
+.btn{display:inline-flex;align-items:center;gap:7px;border:none;border-radius:10px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer;letter-spacing:.5px;transition:.15s;}
+.btn.gold{background:linear-gradient(140deg,var(--gold),var(--gold2));color:#3D2E05;box-shadow:0 5px 14px rgba(217,165,33,.3);}
+.btn.blue{background:linear-gradient(140deg,var(--deep3),#2A5E96);color:#fff;}
+.btn.ghost{background:transparent;border:1.4px solid var(--deep3);color:var(--deep3);}
+.btn:active{transform:scale(.97);}
+.btn[disabled]{opacity:.5;pointer-events:none;}
+.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px;}
+.msg{margin-top:12px;padding:10px 14px;border-radius:10px;font-size:13.5px;display:none;line-height:1.6;}
+.msg.ok{display:block;background:#E4F2E4;color:var(--ok);border:1px solid #BDDCBF;}
+.msg.err{display:block;background:#F7E5E0;color:var(--err);border:1px solid #E3B8AC;}
+.hist{font-size:13.5px;}
+.hitem{padding:11px 12px;border-bottom:1px dashed var(--line);display:flex;gap:9px;align-items:flex-start;}
+.hitem .dot{width:7px;height:7px;border-radius:50%;background:var(--gold);margin-top:7px;flex-shrink:0;}
+.hitem .t{flex:1;} .hitem .t b{font-size:13.5px;color:var(--deep3);}
+.hitem .t small{display:block;color:#9A9276;font-size:11.5px;margin-top:3px;}
+.loading{text-align:center;color:#8A7B52;font-size:13.5px;padding:22px;}
+.exit{position:absolute;right:16px;top:16px;font-size:12.5px;color:#C7D6E8;text-decoration:none;background:rgba(255,255,255,.12);padding:5px 12px;border-radius:20px;}
+.edit-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--deep3);margin-bottom:9px;}
+.edit-head code{background:#F3EDDC;padding:2px 8px;border-radius:7px;font-size:12px;}
 </style>
 </head>
 <body>
-
-<nav>
-  <div class="nav-in">
-    <div class="brand">
-      <span class="lamp"></span>
-      <b>程序制作平台</b>
-      <span>PROGRAM FACTORY</span>
-    </div>
-    <div class="nav-right">
-      <button class="btn-out" type="button" id="platLogout">🚪 退出登录</button>
-    </div>
-  </div>
-</nav>
-
-<script>
-/* 车间页退出：先收证再跳回登录门（与积木 v1.2 同款确定性顺序） */
-document.getElementById("platLogout").addEventListener("click", function(){
-  fetch("/soft/__auth/logout", { method: "POST" }).then(function(){
-    location.replace(location.pathname);
-  }).catch(function(){
-    location.replace(location.pathname);
-  });
-});
-/* 🚀 发布到工具站首页：把作品写进 KV 货架清单，首页动态长出卡片 */
-document.getElementById("pubSports").addEventListener("click", function(){
-  var btn=this, msg=document.getElementById("pubMsg")||(function(){var d=document.createElement("div");d.id="pubMsg";d.style.cssText="text-align:center;font-size:13px;margin-top:8px";btn.parentNode.parentNode.querySelector(".info").appendChild(d);return d})();
-  btn.disabled=true; btn.textContent="发布中…";
-  var card={icon:"🏃",title:"运动会管理系统",desc:"程序制作平台的第一件作品：报名、计分、汇总全自动——目标 2027 年春季运动会实战。当前开放模块：M1 基础配置。",href:"/soft/sports/index.html",go:"进入程序",external:true,status:"build"};
-  var fd=new FormData(); fd.append("card",JSON.stringify(card));
-  fetch("/soft/__admin/publish",{method:"POST",body:fd})
-    .then(function(r){return r.json()})
-    .then(function(d){
-      if(d.ok){ btn.textContent="✅ 已上架首页（状态：建设中）"; msg.style.color="#2E7D4F"; msg.textContent="刷新 tl.efcc.cc 首页即可看到新卡片；作品完成后改发布 status=on 即显示「已上线」"; }
-      else { btn.disabled=false; btn.textContent="🚀 发布到工具站首页"; msg.style.color="#B03A2E"; msg.textContent=d.msg||"发布失败"; }
-    })
-    .catch(function(){ btn.disabled=false; btn.textContent="🚀 发布到工具站首页"; msg.style.color="#B03A2E"; msg.textContent="网络异常，稍后再试"; });
-});
-
-/* =====【v5.0】会话守护（站长 11-08 全站登录规则统一）=====
-   本页属于 sports_auth 登录态（工具站/平台后台）
-   30分钟无操作自动登出 + 退出全站踢出 + 掉线立即回登录页 */
-(function(){
-  var IDLE_MS = 30*60*1000;
-  var last = Date.now();
-  function reset(){ last = Date.now(); }
-  ["click","keydown","mousemove","touchstart","scroll","input"].forEach(function(ev){
-    document.addEventListener(ev, reset, {passive:true});
-  });
-  var of = window.fetch;
-  window.fetch = function(){ reset(); return of.apply(this, arguments); };
-  try{
-    var os = XMLHttpRequest.prototype.send;
-    XMLHttpRequest.prototype.send = function(){ reset(); return os.apply(this, arguments); };
-    var oo = XMLHttpRequest.prototype.open;
-    XMLHttpRequest.prototype.open = function(){
-      try{ this.upload && this.upload.addEventListener("progress", function(){ reset(); }, {passive:true}); }catch(e){}
-      return oo.apply(this, arguments);
-    };
-  }catch(e){}
-  /* 登出动作（超时/被踢共用）：回登录页 */
-  function doLogout(msg){
-    fetch("/soft/__logout", {method:"POST"}).catch(function(){});
-    /* 清本系统标记 + 全站踢出广播 */
-    try{ localStorage.setItem("sportsKickAt", String(Date.now())); }catch(e){}
-    alert(msg || "⏰ 30分钟无操作，已自动退出——请重新登录");
-    location.href = location.pathname; /* 回本页=Worker会吐登录页(401) */
-  }
-  setInterval(function(){
-    if(Date.now()-last > IDLE_MS){ doLogout(); }
-  }, 60000);
-  /* 全站踢出哨兵：其他页面退出→本页同步失守 */
-  window.addEventListener("storage",function(ev){
-    if(ev.key==="sportsKickAt"&&ev.newValue){ doLogout("已在其他页面退出登录"); }
-  });
-  setInterval(function(){
-    var k=0; try{k=parseInt(localStorage.getItem("sportsKickAt")||"0",10)}catch(e){}
-    if(k && k > (window.__pageLoadedAt||0)){ doLogout("已在其他页面退出登录"); }
-  },3000);
-  window.__pageLoadedAt=Date.now();
-  /* API 401哨兵：任何请求被拒=掉线，立即回登录页 */
-  var of2 = window.fetch;
-  window.fetch = function(u,o){
-    return of2.apply(this,arguments).then(function(r){
-      if(r.status===401 && !String(u).includes("__logout")){ doLogout("登录状态已失效"); }
-      return r;
-    });
-  };
-})();
-
-</script>
-
-<section class="hero">
-  <h1>程序<em>制作平台</em></h1>
-  <p>先造积木，再用积木搭程序——程序和平台一起成长<br>方法论：删除重做法（手搓 → 提炼积木 → 删手搓 → 积木重生 → 验证）</p>
-</section>
-
+<div class="top">
+  <h1><span class="dot"></span>程序制作平台 · GitHub 工作台</h1>
+  <p id="topTip">改页面不用电脑：选仓库 → 找文件 → 改完保存，每次保存自动留档可回滚</p>
+  <a class="exit" href="#" onclick="doExit()">🚪 退出</a>
+</div>
 <div class="wrap">
 
-  <div class="sec">
-    <div class="sec-title">积木箱（平台的零件）</div>
-    <div class="grid">
-      <div class="brick">
-        <h3>🧩 配方表单积木 <span class="tag on">已投产</span></h3>
-        <p>给它一份 JSON 配方，自动长出一整页配置界面——保存、恢复、导出、手机适配全自带。v1 经三 Bug 战记淬炼。</p>
-      </div>
-      <div class="brick">
-        <h3>📦 打包器 <span class="tag on">已投产</span></h3>
-        <p>引擎＋配方 → 单文件网页。产出的页面零依赖，双击即用，手机电脑通吃。</p>
-      </div>
-      <div class="brick">
-        <h3>📋 管理页积木 <span class="tag on">已投产</span></h3>
-        <p>给它 API 地址+列定义+表单字段，自动长出"列表+增删改"管理页——M2 账号管理首用，M3 报名审核、M7 成绩录入排队中。</p>
-      </div>
-      <div class="brick">
-        <h3>🧾 多槽名单积木 <span class="tag on">已投产</span></h3>
-        <p>N 个槽位×子字段+类型上限+年级过滤——M3 报名首用，以后分组名单/评委表都能用。</p>
-      </div>
-      <div class="brick">
-        <h3>🖨 A4 导出积木 <span class="tag wait">待提炼</span></h3>
-        <p>网页表格 → Word/Excel，A4 打印版——等 M5/M9 手搓完成后提炼。</p>
-      </div>
+  <!-- 视图1：仓库列表 -->
+  <div id="vRepos">
+    <div class="card">
+      <h2>🔑 令牌体检</h2>
+      <div class="diag" id="diag">正在检查令牌…</div>
+      <div class="row"><button class="btn ghost" onclick="loadRepos()">🔄 重新体检</button></div>
+    </div>
+    <div class="card">
+      <h2>📦 我的仓库</h2>
+      <div id="repoList"><div class="loading">加载中…</div></div>
     </div>
   </div>
 
-  <div class="sec">
-    <div class="sec-title">生产线（作品）</div>
-    <div class="product">
-      <div class="icon">🏃</div>
-      <div class="info">
-        <h3>运动会管理系统 <span class="tag on">已投产</span></h3>
-        <p>报名、计分、汇总全自动——目标 2027 年春季运动会实战。</p>
-        <p class="mods">进度：<b>M1-M10 十模块全成 ✓</b> ｜ 11-05 单日建成（积木复用+删除重做法）</p>
-
-      <a class="brick" href="/apps/platform/sharesite.html" style="display:block;text-decoration:none">
-        <h3>📁 文件共享站生成器 <span class="tag on">v1 上线</span></h3>
-        <p>填参数→生成部署代码：公开上传+一文件两码+按月归档+容量闸+进度条全功能。平台第2件作品——19小时实战复盘的结晶。</p>
-        <p class="mods">知识来源：站长 11-05~06 全程实战 ｜ 12 个坑全规避</p>
-      </a>
-      </div>
-      <div style="align-self:center;width:100%;" class="flow-row">
-        <div class="mods" style="margin-bottom:8px;">📋 使用流程（按顺序点）｜ 🚪<a href="/soft/sports/home.html" style="color:#A87D14;font-weight:600">各角色登录入口（工作台）</a> —— 管理员在「工作台」里管账号密码</div>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
-          <a class="enter" href="/soft/sports/index.html" style="background:#fff;color:var(--deep);border:1px solid var(--gold);">1️⃣ 基础配置</a>
-          <a class="enter" href="/soft/sports/accounts.html" style="background:#fff;color:var(--deep);border:1px solid var(--gold);">2️⃣ 账号·班级批量开通</a>
-          <a class="enter" href="/soft/sports/entry.html" style="background:#fff;color:var(--deep);border:1px solid var(--gold);">3️⃣ 班主任报名</a>
-          <a class="enter" href="/soft/sports/numbers.html" style="background:#fff;color:var(--deep);border:1px solid var(--gold);">4️⃣ 生成号码</a>
-          <a class="enter" href="/soft/sports/schedule.html" style="background:#fff;color:var(--deep);border:1px solid var(--gold);">5️⃣ 排赛程</a>
-          <a class="enter" href="/soft/sports/program.html" style="background:#fff;color:var(--deep);border:1px solid var(--gold);">6️⃣ 程序册打印</a>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;">
-          <a class="enter" href="/soft/sports/field.html" style="background:#fff;color:var(--deep);border:1px solid var(--gold);">7️⃣ 现场记录表</a>
-          <a class="enter" href="/soft/sports/score.html" style="background:#fff;color:var(--deep);border:1px solid var(--gold);">8️⃣ 成绩录入</a>
-          <a class="enter" href="/soft/sports/standings.html" style="background:#fff;color:var(--deep);border:1px solid var(--gold);">9️⃣ 积分榜</a>
-          <a class="enter" href="/soft/sports/summary.html" style="background:#fff;color:var(--deep);border:1px solid var(--gold);">🔟 汇总导出</a>
-        </div>
-        <button type="button" id="pubSports" style="background:linear-gradient(135deg,#D9A521,#E8BC4F);color:#14213D;border:none;border-radius:9px;padding:9px 16px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit;margin-top:10px;">🚀 发布到工具站首页</button>
-      </div>
+  <!-- 视图2：文件树 -->
+  <div id="vTree" style="display:none">
+    <div class="card">
+      <h2 id="treeTitle">📁 文件浏览</h2>
+      <div class="crumbs" id="crumbs"></div>
+      <div id="fileList"><div class="loading">加载中…</div></div>
+      <div class="row"><button class="btn ghost" onclick="showRepos()">← 返回仓库列表</button></div>
     </div>
   </div>
 
-  <div class="sec">
-    <div class="sec-title">排队中（平台成后批量生产）</div>
-    <div class="grid">
-      <div class="brick"><h3>🏅 学生奖励加分制</h3><p>各班加分、汇总、排名。</p></div>
-      <div class="brick"><h3>📊 班级各项积分</h3><p>卫生纪律成绩自动算。</p></div>
-      <div class="brick"><h3>📝 题库考试</h3><p>出题、检测、统计。</p></div>
-      <div class="brick"><h3>💰 工程账目</h3><p>进度、价格、报账。</p></div>
+  <!-- 视图3：编辑器 -->
+  <div id="vEdit" style="display:none">
+    <div class="card">
+      <h2>✏️ 在线编辑</h2>
+      <div class="edit-head"><span>📄</span><code id="editPath"></code><span id="editSize"></span></div>
+      <textarea class="ed" id="editor" spellcheck="false"></textarea>
+      <div class="row">
+        <button class="btn gold" id="saveBtn" onclick="saveFile()">💾 保存提交</button>
+        <button class="btn ghost" onclick="showTree(curRepo, curPath)">← 不改了，返回</button>
+        <button class="btn ghost" onclick="loadHistory()">🕘 修改历史</button>
+      </div>
+      <div class="msg" id="editMsg"></div>
+    </div>
+  </div>
+
+  <!-- 视图4：历史 -->
+  <div id="vHist" style="display:none">
+    <div class="card">
+      <h2>🕘 修改历史（可回滚）</h2>
+      <div class="hist" id="histList"><div class="loading">加载中…</div></div>
+      <div class="row"><button class="btn ghost" onclick="backToEdit()">← 返回编辑</button></div>
+      <div class="msg" id="histMsg"></div>
     </div>
   </div>
 
 </div>
+<script>
+var curRepo="", curPath="", curSha="", curFileB64="";
+function $(id){return document.getElementById(id);}
+function show(v){["vRepos","vTree","vEdit","vHist"].forEach(function(x){$(x).style.display=x===v?"":"none";});window.scrollTo(0,0);}
+function say(id,txt,ok){var m=$(id);m.className="msg "+(ok?"ok":"err");m.innerHTML=txt;}
+function doExit(){document.cookie="sports_auth2=; Path=/; Max-Age=0";location.href="/soft/__auth/login?next=/apps/platform/index.html&s=platform";}
+function api(path,opt){return fetch("/apps/platform/__api/"+path,opt||{}).then(function(r){return r.json();});}
+function b64decode(b64){var bin=atob(b64.replace(/\s/g,""));var bytes=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new TextDecoder("utf-8").decode(bytes);}
+function b64encode(str){var bytes=new TextEncoder().encode(str);var bin="";var CH=0x8000;for(var i=0;i<bytes.length;i+=CH){bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+CH));}return btoa(bin);}
+function fmtSize(n){return n<1024?n+" B":n<1048576?Math.round(n/102.4)/10+" KB":Math.round(n/10485.76)/100+" MB";}
 
-<footer>
-  程序制作平台 · 欢乐工具站的车间<br>
-  积木存于 GitHub · 一键部署到 tl.efcc.cc
-</footer>
+/* ---------- 体检 + 仓库列表 ---------- */
+function loadRepos(){
+  show("vRepos");
+  $("diag").innerHTML='<span class="st err">检查中</span>正在与 GitHub 对话…';
+  $("repoList").innerHTML='<div class="loading">加载中…</div>';
+  api("ping").then(function(d){
+    if(!d.ok){$("diag").innerHTML='<span class="st err">异常</span>'+ (d.msg||"令牌不可用");
+      $("repoList").innerHTML='<div class="loading">令牌体检没通过，无法列出仓库</div>';return;}
+    var h='<span class="st ok">在线</span>身份：<b>'+d.login+'</b>　共见 <b>'+d.count+'</b> 个仓库';
+    if(d.errs&&d.errs.length)h+='<br><small style="color:#8A7B52">⚠ 部分仓库读取受限（令牌未授权它们）:'+d.errs.join("、")+'</small>';
+    $("diag").innerHTML=h;
+    renderRepos(d.repos||[]);
+  }).catch(function(e){$("diag").innerHTML='<span class="st err">网络异常</span>'+e;});
+}
+function renderRepos(list){
+  if(!list.length){$("repoList").innerHTML='<div class="loading">令牌下没有可见仓库</div>';return;}
+  var h="";
+  list.forEach(function(r){
+    h+='<div class="repo" onclick="showTree(\''+r.name+'\',\'\')"><b>📂 '+r.name+'</b><span>'+(r.private?"私有":"公开")+(r.updated_at?" · "+r.updated_at.slice(0,10):"")+'</span></div>';
+  });
+  $("repoList").innerHTML=h;
+}
 
+/* ---------- 文件树 ---------- */
+function showTree(repo,path){
+  curRepo=repo;curPath=path||"";
+  show("vTree");
+  $("treeTitle").textContent="📁 "+repo;
+  $("fileList").innerHTML='<div class="loading">加载中…</div>';
+  renderCrumbs();
+  api("tree?repo="+encodeURIComponent(repo)+"&path="+encodeURIComponent(curPath)).then(function(d){
+    if(!d.ok){$("fileList").innerHTML='<div class="loading">读取失败：'+(d.msg||d.status||"")+'</div>';return;}
+    var h="";
+    (d.items||[]).forEach(function(f){
+      var nm=f.name, ico=f.type==="dir"?"📁":(/\.(html?|json|css|js|md|txt)$/i.test(nm)?"📄":"📦");
+      h+='<div class="fitem" onclick="'+(f.type==="dir"
+        ?'showTree(\''+repo+'\',\''+(curPath?curPath+"/":"")+nm.replace(/'/g,"\\'")+'\')'
+        :'openFile(\''+(curPath?curPath+"/":"")+nm.replace(/'/g,"\\'")+'\')')+'">'
+        +'<span class="ico">'+ico+'</span>'+nm
+        +(f.size?'<span class="meta">'+fmtSize(f.size)+'</span>':"")+'</div>';
+    });
+    $("fileList").innerHTML=h||'<div class="loading">（空目录）</div>';
+  }).catch(function(e){$("fileList").innerHTML='<div class="loading">'+e+'</div>';});
+}
+function renderCrumbs(){
+  var parts=curPath?curPath.split("/"):[];
+  var h='<a onclick="showTree(\''+curRepo+'\',\'\')">🏠 '+curRepo+'</a>';
+  var acc="";
+  parts.forEach(function(p){acc+=(acc?"/":"")+p;
+    h+=' <span>›</span> <a onclick="showTree(\''+curRepo+'\',\''+acc.replace(/'/g,"\\'")+'\')">'+p+'</a>';});
+  $("crumbs").innerHTML=h;
+}
+function showRepos(){loadRepos();}
+
+/* ---------- 编辑 ---------- */
+function openFile(path){
+  show("vEdit");
+  $("editMsg").className="msg";
+  $("editPath").textContent=curRepo+"/"+path;
+  $("editor").value="加载中…";
+  $("saveBtn").disabled=true;
+  api("read?repo="+encodeURIComponent(curRepo)+"&path="+encodeURIComponent(path)).then(function(d){
+    if(!d.ok){$("editor").value="";say("editMsg","读取失败："+(d.msg||d.status||""));return;}
+    curSha=d.sha;curPath=path;
+    var txt=d.encoding==="base64"?b64decode(d.content):d.content;
+    $("editor").value=txt;
+    $("editSize").textContent="· "+fmtSize(txt.length)+" · "+txt.split("\n").length+" 行";
+    $("saveBtn").disabled=false;
+  }).catch(function(e){say("editMsg","网络异常："+e);});
+}
+function saveFile(){
+  $("saveBtn").disabled=true;
+  say("editMsg","⏳ 正在提交到 GitHub…");
+  api("write",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+    repo:curRepo,path:curPath,sha:curSha,content:b64encode($("editor").value),
+    message:"程序制作平台修改："+curPath+"（"+new Date().toLocaleString("zh-CN")+"）"
+  })}).then(function(d){
+    if(d.ok){curSha=d.new_sha;say("editMsg","✅ 保存成功！已提交 GitHub（线上 0-5 分钟内生效）。"+(d.url?'<br><a href="'+d.url+'" target="_blank" style="color:var(--deep3)">查看这次改动记录 →</a>':""));}
+    else{say("editMsg","❌ 保存失败："+(d.msg||d.status||"")+(d.status===409?"<br>小提示：文件刚被别处改过，请点「修改历史」回滚或刷新重试。":""));}
+    $("saveBtn").disabled=false;
+  }).catch(function(e){say("editMsg","网络异常："+e);$("saveBtn").disabled=false;});
+}
+
+/* ---------- 历史/回滚 ---------- */
+function loadHistory(){
+  show("vHist");
+  $("histList").innerHTML='<div class="loading">加载中…</div>';
+  api("history?repo="+encodeURIComponent(curRepo)+"&path="+encodeURIComponent(curPath)).then(function(d){
+    if(!d.ok){$("histList").innerHTML='<div class="loading">'+(d.msg||"")+'</div>';return;}
+    var h="";
+    (d.items||[]).forEach(function(c,i){
+      h+='<div class="hitem"><span class="dot"></span><div class="t"><b>'+c.message+'</b>'
+        +'<small>'+c.date+(i===0?' · <span style="color:var(--ok)">当前版本</span>':' · <a onclick="rollback(\''+c.sha+'\')" style="color:var(--err);cursor:pointer;font-weight:600">回滚到这版</a>')+'</small></div></div>';
+    });
+    $("histList").innerHTML=h||'<div class="loading">还没有修改记录</div>';
+  }).catch(function(e){$("histList").innerHTML='<div class="loading">'+e+'</div>';});
+}
+function rollback(sha){
+  if(!confirm("确定回滚到这个旧版本吗？当前内容会被旧版覆盖（这一步本身也会留档，可再滚回来）。"))return;
+  say("histMsg","⏳ 正在回滚…");
+  api("write",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+    repo:curRepo,path:curPath,sha:curSha,restore_from:sha,
+    message:"程序制作平台回滚："+curPath+" → 旧版 "+sha.slice(0,7)
+  })}).then(function(d){
+    if(d.ok){say("histMsg","✅ 已回滚！点击下方返回即可看到旧版内容。");curSha=d.new_sha;setTimeout(backToEdit,900);}
+    else say("histMsg","❌ 回滚失败："+(d.msg||""));
+  }).catch(function(e){say("histMsg","网络异常："+e);});
+}
+function backToEdit(){openFile(curPath);}
+loadRepos();
+</script>
 </body>
 </html>
