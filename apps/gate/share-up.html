@@ -1,0 +1,301 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>文件分享站 · 分享文件</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316233b'/%3E%3Cpath d='M13 21a4 4 0 0 1 4-4h10.5l4.5 5.5H47a4 4 0 0 1 4 4V43a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4z' fill='%23E8BC4F'/%3E%3Cpath d='M13 27h38' stroke='%2316233b' stroke-width='1.6' opacity='.35'/%3E%3C/svg%3E"/><style>:root{--deep:#1B4A7A;--gold:#C9A227;--goldL:#E8BC4F;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:"Microsoft YaHei",sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f0f2f5;}
+.box{background:#fff;border:1px solid #d7dfea;border-radius:16px;padding:36px 30px;width:min(94vw,460px);box-shadow:0 12px 32px rgba(9,30,66,.12);}
+h1{color:#1B4A7A;font-size:30px;margin-bottom:10px;text-align:center;}
+h1::before{content:'';display:block;width:44px;height:6px;background:#C9A227;border-radius:3px;margin:0 auto 14px;}
+p{color:#5F7188;font-size:17px;margin-bottom:18px;text-align:center;line-height:1.9;}
+input{width:100%;padding:15px 16px;border-radius:10px;border:1.5px solid #d7dfea;background:#fff;color:#1B4A7A;font-size:19px;margin-bottom:14px;outline:none;text-align:center;letter-spacing:1px;}
+input:focus{border-color:#1B4A7A;}
+button{width:100%;padding:15px;border:none;border-radius:10px;cursor:pointer;font-size:18px;font-weight:bold;background:#1B4A7A;color:#fff;}
+button:hover{background:#153a61;}
+.err{color:#c0392b;margin-bottom:12px;font-size:16.5px;text-align:center;}
+.file{display:flex;align-items:center;flex-wrap:wrap;row-gap:8px;gap:12px;background:#F4F7FB;border:1px solid #d7dfea;border-radius:12px;padding:14px 16px;margin-bottom:10px;}/*v6.9e:允许换行；2026-11-27浅色化*/
+.file .fi{width:34px;height:34px;flex:0 0 34px;font-size:24px;line-height:1;overflow:hidden;display:flex;align-items:center;justify-content:center;}/*v6.9c:图标加硬尺寸牢笼——MuMu的WebView字体把emoji撑爆导致挤压文件名*/
+input[type=checkbox]{width:19px;height:19px;padding:0;margin:0 4px 0 0;flex-shrink:0;text-align:left;accent-color:#1B4A7A;}/*v6.9d:复选框免疫全宽input样式——真凶是它355px宽吃掉整行*/
+.file .fn{flex:1 1 120px;min-width:0;overflow:hidden;}.file a,.file button{white-space:nowrap;flex-shrink:0;width:auto;}/*v6.9f:行内小按钮免疫全局button{width:100%}——同复选框病根*/
+.file .fn b{color:#1B4A7A;font-size:18px;display:block;word-break:break-all;}
+.file .fn span{color:#5F7188;font-size:15px;}
+.file a{flex-shrink:0;display:inline-block;padding:11px 20px;border-radius:9px;background:#1B4A7A;color:#fff;font-weight:700;font-size:16.5px;text-decoration:none;}
+.file a:hover{background:#153a61;}
+.note{color:#5F7188;font-size:15px;margin-top:16px;text-align:center;line-height:1.8;}
+/* 2026-11-29 清爽化：body 转浅灰白，白系内联逐条精确换浅色（金色元素保金改深金） */</style></head><body><nav style="width:100%;max-width:496px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;box-sizing:border-box"><a href="/" style="display:flex;align-items:center;gap:9px;color:#1B4A7A;font-weight:700;font-size:14.5px;letter-spacing:1.5px;text-decoration:none"><span style="width:9px;height:9px;border-radius:50%;background:#E34B4B;box-shadow:0 0 10px 2px rgba(227,75,75,.7);flex:none"></span>欢乐工具站</a><a href="/share" style="font-size:13.5px;color:#1B4A7A;text-decoration:none;border:1px solid rgba(27,74,122,.3);padding:6px 14px;border-radius:99px;background:#fff;font-weight:600;white-space:nowrap">← 返回文件分享站</a></nav><div class="box" style="width:min(94vw,440px)">
+<h1>📤 分享文件</h1>
+
+<form method="POST" action="/share/up" enctype="multipart/form-data" id="upForm">
+<input type="file" name="file" id="fileInput" style="display:none" multiple>
+<div id="filePick" style="padding:18px 14px;border:2px dashed rgba(232,188,79,.6);border-radius:12px;text-align:center;font-size:17px;font-weight:700;color:#7d6320;cursor:pointer;margin-bottom:4px;background:rgba(232,188,79,.08)">📄 点击选择文件</div>
+
+<input type="text" name="dlPw" placeholder="提取码（留空自动生成）· 下载用" maxlength="30">
+<input type="text" name="delPw" placeholder="删除码（留空自动生成）· 删除用" maxlength="30">
+<div class="err" id="upErr" style="display:none"></div>
+<button type="submit" id="upBtn">上 传</button>
+<div id="prog" style="display:none;margin-top:12px">
+<div style="background:#E5EBF4;border-radius:99px;height:14px;overflow:hidden;position:relative">
+<div id="progBar" style="width:0%;height:100%;background:linear-gradient(90deg,#D9A521,#E8BC4F);border-radius:99px;transition:width .4s"></div>
+<span id="progTxt" style="position:absolute;inset:0;text-align:center;font-size:10.5px;line-height:14px;color:#1B4A7A;letter-spacing:.5px">0%</span>
+</div>
+<div id="progSub" style="text-align:center;font-size:11px;color:#5F7188;margin-top:5px"></div>
+</div>
+</form>
+<script>
+(function(){
+  /* 静态化 v6.41：POST 失败回显 err/msg 经 query 带回（原版为 Worker 拼页插值） */
+  try{
+    var __qs=new URLSearchParams(location.search),__e=__qs.get("err")||__qs.get("msg")||"";
+    if(__e){var __ue=document.getElementById("upErr");__ue.textContent=__e;__ue.style.display="block";}
+  }catch(_e){}
+  /* 静态化 v6.41：上传须知经公开 API 拉取（后台可编辑，存 KV，不烧仓库） */
+  try{
+    fetch("/share/api/notice").then(function(r){return r.json()}).then(function(d){
+      var el=document.getElementById("noticeBody");
+      if(el&&d&&d.ok&&d.notice){el.innerHTML=d.notice;}
+      else if(el){el.textContent="（暂无上传须知）";}
+    }).catch(function(){var el2=document.getElementById("noticeBody");if(el2)el2.textContent="（须知加载失败，不影响上传）";});
+  }catch(_n){}
+  var f=document.getElementById("upForm");
+  if(!f||!f.addEventListener)return;
+  var fp=document.getElementById("filePick"),fi=document.getElementById("fileInput");
+  if(fp&&fi){
+    fp.addEventListener("click",function(){fi.click();});
+    fi.addEventListener("change",function(){
+      var n=fi.files.length,f2=fi.files[0];
+      /* v4.56：多文件=码根模式——填666自动生成666-01/666-02…（站长13:33"批量添加更省劲"） */
+      try{
+        var dp=document.querySelector('input[name="dlPw"]'),ep=document.querySelector('input[name="delPw"]');
+        dp.placeholder=n>1?"批量码根（如666→666-01、666-02…）":"提取码（1-30位）· 下载用";
+        ep.placeholder=n>1?"删除码根（选填·留空=跟提取码999-d01；填888=888-01系列）":"删除码（1-30位）· 删除用";
+        /* v4.56b：批量模式解除delPw必填（required校验拦提交——真机必撞） */
+        ep.required=!(n>1);
+      }catch(e3){}
+      /* v6.13（12-29 16:17 站长拍板）：放宽到 90MB——R2 快道实测 95MB 上传 17 秒、下载 11MB/s；
+         CF 免费版请求体天花板 100MB（105MB 实测 413），90 留 10M 安全边；沿革 v4.58d=20MB → v6.13=90MB */
+      var LIM=90*1048576,overs=[];
+      for(var oi=0;oi<n;oi++){if(fi.files[oi].size>LIM)overs.push(String(fi.files[oi].name).replace(/</g,"&lt;"));}
+      if(overs.length){
+        var ue0=document.getElementById("upErr");
+        ue0.innerHTML="⚠️ 通道传不了超过90MB的文件（Cloudflare 通道天花板 100MB）："+(overs.length>3?overs.slice(0,3).join("、")+" 等"+overs.length+"个":overs.join("、"))+"<br>请压缩或拆分后再传，大文件请联系站长";
+        ue0.style.display="block";window.scrollTo(0,0);
+        fp.innerHTML="📄 点击选择文件（重选）";fp.style.borderColor="rgba(217,90,60,.8)";
+        return;
+      }
+      if(f2&&n===1){
+        var mb=f2.size>=1048576?(f2.size/1048576).toFixed(1)+" MB":Math.max(1,Math.round(f2.size/1024))+" KB";
+        fp.innerHTML="📄 "+String(f2.name).replace(/</g,"&lt;")+'<span style="display:block;color:#8A97A8;font-size:14px;margin-top:4px">'+mb+' · 点击可重选</span>';
+        fp.style.borderColor="#E8BC4F";
+      }else if(f2&&n>1){
+        /* v4.55：多文件模式——第1个设双码，其余裸传（后台可补码） */
+        var tot=0;for(var q=0;q<n;q++)tot+=fi.files[q].size;
+        var tmb=tot>=1048576?(tot/1048576).toFixed(1)+" MB":Math.max(1,Math.round(tot/1024))+" KB";
+        fp.innerHTML="📆 "+n+" 个文件 · "+tmb+'<span style="display:block;color:#8A97A8;font-size:14px;margin-top:4px">将自动归入同一批次目录 · 点击可重选</span>';
+        fp.style.borderColor="#E8BC4F";
+      }
+    });
+  }
+  f.addEventListener("submit",function(e){
+    e.preventDefault();
+    var err=document.getElementById("upErr"),btn=document.getElementById("upBtn");
+    err.style.display="none";
+    var fi=document.getElementById("fileInput");
+    if(fi&&!fi.files.length){err.textContent="请先选择文件";err.style.display="block";window.scrollTo(0,0);return;}
+    /* v4.57 兜底：提交前再查一遍 90MB（防绕过 change；v6.13 放宽同步） */
+    var LIM2=90*1048576;
+    for(var oi2=0;oi2<fi.files.length;oi2++){
+      if(fi.files[oi2].size>LIM2){err.innerHTML="⚠️ 通道传不了超过90MB的文件（"+String(fi.files[oi2].name).replace(/</g,"&lt;")+"）<br>请压缩或拆分后再传，大文件请联系站长";err.style.display="block";window.scrollTo(0,0);return;}
+    }
+    /* v4.55：多文件队列——站长13:19"连续上传多个，不用传完再回来"
+       第1个文件挂表单双码，其余batch裸传（后台可补码）；逐个串行
+       （既保进度条体验，又避开并发写KV竞态——今晨两码互覆盖的教训） */
+    var files=Array.prototype.slice.call(fi.files);
+    var multi=files.length>1;
+    var dlPwIn=f.querySelector('input[name="dlPw"]'),delPwIn=f.querySelector('input[name="delPw"]');
+    var results=[],idx=0,total=files.length;
+    /* 批次目录名：批-日-时分（如批-10-1332）——多文件自动归档（v6.3站长：月份与所在当月目录重复，删掉省宽度） */
+    var nd=new Date(Date.now()+8*3600*1000);
+    var pd=function(x){return (x<10?"0":"")+x};
+    window.__subdir="批-"+pd(nd.getUTCDate())+"-"+pd(nd.getUTCHours())+pd(nd.getUTCMinutes());
+    var prog=document.getElementById("prog"),bar=document.getElementById("progBar"),txt=document.getElementById("progTxt"),sub=document.getElementById("progSub");
+    var escX=function(x){return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")};
+    btn.disabled=true;btn.textContent=multi?"上传中（0/"+total+"）":"上传中…";
+    prog.style.display="block";
+    function nextFile(){
+      if(idx>=total){allDone();return;}
+      var one=files[idx],cur=idx+1;
+      idx++;
+      btn.textContent=multi?("上传中（"+cur+"/"+total+"）"):"上传中…";
+      sub.textContent="正在连接…（大文件请耐心）";
+      bar.style.width="0%";txt.textContent="0%";
+      var fd=new FormData();fd.append("file",one);fd.append("ajax","1");
+      if(multi){
+        /* 码根模式：666→提取码666-01/02…、删除码666-d01/d02… */
+        var root=dlPwIn.value.trim();
+        var droot=delPwIn.value.trim();
+        /* v6.6：码根留空=每个文件自动生成短码（站长14:58） */
+        if(!root){
+          fd.append("dlPw","");fd.append("delPw","");
+        }else{
+        /* v4.57：删除码防猜——站长13:50"自动生成容易被猜到误删"
+           默认随机后缀（d7k3式）；若手工填了删除码根则用"d根+序号"（自己选可预测） */
+        var nn=cur<10?"0"+cur:""+cur;
+        fd.append("dlPw",root+"-"+nn);
+        /* v4.58b站长定案：删除码留空=跟提取码999-d01；填888=自成序列888-01 */
+        fd.append("delPw",droot?(droot==="d"?root+"-d"+nn:droot+"-"+nn):root+"-d"+nn);
+        }
+        fd.append("subdir",window.__subdir);
+        fd.append("dirDl","");fd.append("dirDel","");fd.append("dlRoot",root);fd.append("delRoot",droot);
+      }else{
+        fd.append("dlPw",dlPwIn.value.trim());fd.append("delPw",delPwIn.value.trim());
+        fd.append("dirDl","");fd.append("dirDel","");
+      }
+      var lastL=0,lastT=0,saving=false;
+      var xhr=new XMLHttpRequest();
+      xhr.open("POST","/share/up");
+      xhr.upload.onprogress=function(ev){
+        if(!ev.lengthComputable||saving)return;
+        var pct=Math.min(90,Math.round(ev.loaded/ev.total*90));
+        bar.style.width=pct+"%";txt.textContent=pct+"%";
+        if(Date.now()-lastT>400){
+          var spd=(ev.loaded-lastL)/((Date.now()-lastT)/1000);
+          var doneMB=(ev.loaded/1048576).toFixed(1),totMB=(ev.total/1048576).toFixed(1);
+          sub.textContent=doneMB+" / "+totMB+" MB · "+(spd>1048576?(spd/1048576).toFixed(1)+" MB/s":(spd>10240?Math.round(spd/1024)+" KB/s":doneMB+" / "+totMB+" MB"));
+          lastL=ev.loaded;lastT=Date.now();
+        }
+      };
+      xhr.upload.onload=function(){saving=true;bar.style.width="95%";txt.textContent="95%";sub.textContent="已送达服务器，正在保存到网盘…";
+        /* 心跳：保存阶段每秒报时，让"卡95%"不再像死机（123盘写盘慢是常态） */
+        try{clearInterval(window.__svTick);}catch(e0){}
+        var st0=Date.now();
+        window.__svTick=setInterval(function(){
+          var s=Math.floor((Date.now()-st0)/1000);
+          sub.textContent="已等待 "+(s>=60?Math.floor(s/60)+"分"+String(s%60).padStart(2,"0")+"秒":s+"秒")+"，仍在保存到网盘，请勿关页面…";
+        },1000);
+      };
+      xhr.onload=function(){
+        try{clearInterval(window.__svTick);}catch(e0){}
+        var d=null;try{d=JSON.parse(xhr.responseText);}catch(e2){}
+        if(d&&d.ok){results.push(d);}else{results.push({ok:false,name:one.name,msg:(d&&d.msg)||"上传失败，请重试"});}
+        nextFile();
+      };
+      xhr.onerror=function(){try{clearInterval(window.__svTick);}catch(e0){}results.push({ok:false,name:one.name,msg:"网络异常——文件可能较大，请重试"});nextFile();};
+      xhr.send(fd);
+    }
+    function allDone(){
+      prog.style.display="none";
+      var okN=results.filter(function(r){return r.ok}).length;
+      var html="";
+      /* v6.9h：0成功=老实报错+放行重试按钮（昨晨卡屏病根：全败时取[0].dir噎死，结果页出不来） */
+      if(okN===0){
+        btn.disabled=false;btn.textContent="重新上传";
+        html+="<div class='err' style='display:block;margin-bottom:12px'>❌ "+(total>1?"两个文件都没传上去":"文件没传上去")+"——多半是网盘通道刚才没接上，文件<b>未保存</b>。<br>请点“重新上传”再试一次；若反复失败，请稍后再来。</div>";
+      }else{
+        btn.disabled=true;btn.textContent="上传完成";
+        if(multi)html+="<p style='font-size:17px;margin-bottom:10px'>✅ 成功 "+okN+" / "+total+"</p><p style='font-size:13.5px;color:#5F7188;margin-bottom:12px'>📁 已归档到："+results.filter(function(r){return r.ok})[0].dir+"/</p>";
+      }
+      if(multi){var ok1=results.filter(function(r){return r.ok})[0];
+        if(ok1&&(ok1.dirDl||ok1.dirDel))html+="<div style='display:flex;gap:10px;margin:0 0 14px'>"+
+          "<div style='flex:1;background:rgba(232,188,79,.1);border:1px solid rgba(232,188,79,.35);border-radius:10px;padding:12px 14px;text-align:center'><span style='color:#4a5a70;font-size:12px'>整体提取码（下载全部）</span><br><b style='color:#1B4A7A;font-size:19px;letter-spacing:2px'>"+(ok1.dirDl||"—")+"</b></div>"+
+          "<div style='flex:1;background:rgba(255,99,99,.08);border:1px solid rgba(255,99,99,.35);border-radius:10px;padding:12px 14px;text-align:center'><span style='color:#4a5a70;font-size:12px'>整体删除码（删除整个文件夹）</span><br><b style='color:#A93226;font-size:19px;letter-spacing:2px'>"+(ok1.dirDel||"—")+"</b></div></div>";}
+      results.forEach(function(r,i2){
+        if(r.ok){
+          var rn=r.renamed?"<div style='color:#8a6d1f;font-size:13px;margin-top:3px'>⚠️ 文件名重复，已自动改名</div>":"";
+          var noC=r.noCodes?"<div style='font-size:13px;color:#8A97A8;margin-top:3px'>未设码（后台可补）</div>":
+            ("<div style='margin-top:8px;font-size:14px'>提取码：<b style='font-size:19px;color:#8a6d1f'>"+escX(r.dlPw)+"</b></div>"+
+             "<div style='font-size:14px;margin-top:2px'>删除码：<b style='font-size:19px;color:#8a6d1f'>"+escX(r.delPw)+"</b></div>");
+          if(!multi)noC="<p style='font-size:17px;margin-bottom:10px'>📌 请牢记提取码及删除码</p>"+
+            ("<div style='margin-top:8px;font-size:14px'>提取码：<b style='font-size:19px;color:#8a6d1f'>"+escX(r.dlPw)+"</b></div>"+
+             "<div style='font-size:14px;margin-top:2px'>删除码：<b style='font-size:19px;color:#8a6d1f'>"+escX(r.delPw)+"</b></div>");
+          var iTag='c'+i2;
+          html+="<div class='file' style='margin:0 0 10px;text-align:left'><div class='fi'>📄</div><div class='fn'><b>"+escX(r.name)+"</b><span>"+r.sizeKB+" KB</span>"+rn+noC+
+            ((r.dlPw&&r.delPw)?"<button type='button' id='btn_"+iTag+"' onclick=\"window.__chg('"+iTag+"',this)\" style='margin-top:6px;background:rgba(232,188,79,.12);border:1px solid rgba(232,188,79,.45);color:#8a6d1f;border-radius:7px;padding:4px 12px;font-size:12.5px;cursor:pointer'>✏️ 改码</button>"+
+            "<div id='fm_"+iTag+"' style='display:none;margin-top:8px'></div>":"")+
+            "</div></div>";
+        }else{
+          html+="<div class='file' style='margin:0 0 10px;text-align:left;border:1px solid rgba(255,99,99,.4)'><div class='fi'>❌</div><div class='fn'><b>"+escX(r.name)+"</b><span style='color:#ff8a8a'>"+escX(r.msg)+"</span></div></div>";
+        }
+      });
+      html+="<a href='/share/up' style='display:block;text-align:center;padding:11px;border-radius:10px;border:1px solid rgba(27,74,122,.3);color:#1B4A7A;background:#fff;text-decoration:none;font-size:13.5px'>再传一个</a>"
+      document.querySelector(".box").innerHTML="<h1>"+(okN===total?"✅ 上传成功":(okN>0?"✅ 完成 "+okN+"/"+total:"❌ 上传失败"))+"</h1>"+html;
+      window.scrollTo(0,0);
+      /* v4.58：一次性改码——结果页可见码时才能改（站长14:06：
+         返回后就看不到码了=改不了，天然一次性）；凭旧删除码授权 */
+      window.__chg=function(id,btn){
+        var r=results[parseInt(id.slice(1),10)];
+        if(!r||!r.ok||!r.dlPw||!r.delPw)return;
+        var fm=document.getElementById("fm_"+id);
+        if(fm.style.display==="none"){
+          fm.style.display="block";
+          fm.innerHTML="<div style='display:flex;gap:6px;flex-wrap:wrap'>"+
+            "<input id='nd_"+id+"' value='"+r.dlPw.replace(/'/g,"")+"' maxlength='30' style='flex:1;min-width:100px'>"+
+            "<input id='ne_"+id+"' value='"+r.delPw.replace(/'/g,"")+"' maxlength='30' style='flex:1;min-width:100px'>"+
+            "<button type='button' id='ok_"+id+"' style='background:linear-gradient(135deg,#B8860B,#E8BC4F);color:#14213D;font-weight:700;border:none;border-radius:8px;padding:8px 14px;cursor:pointer'>确认</button></div>"+
+            "<div style='font-size:12px;color:#5F7188;margin-top:4px'>左=新提取码 右=新删除码（每文件仅此一次）</div>"+
+            "<div id='mg_"+id+"' style='font-size:13px;margin-top:5px'></div>";
+          document.getElementById("ok_"+id).onclick=function(){doChg(id,r);};
+        }else{fm.style.display="none";}
+      };
+      function doChg(id,r){
+        var nd=document.getElementById("nd_"+id).value.trim(),
+            ne=document.getElementById("ne_"+id).value.trim(),
+            mg=document.getElementById("mg_"+id),
+            okb=document.getElementById("ok_"+id);
+        if(!nd||!ne||nd.length>30||ne.length>30){mg.style.color="#ff8a8a";mg.textContent="两码各须1-30位";return;}
+        if(nd===ne){mg.style.color="#ff8a8a";mg.textContent="两码不能相同";return;}
+        okb.disabled=true;okb.textContent="…";
+        fetch("/share/code-change",{method:"POST",body:(function(){var f2=new FormData();f2.append("oldDel",r.delPw);f2.append("newDl",nd);f2.append("newDel",ne);return f2;})()})
+          .then(function(x){return x.json()})
+          .then(function(d){
+            if(d.ok){
+              r.dlPw=nd;r.delPw=ne;
+              var b=document.getElementById("btn_"+id);
+              b.outerHTML="<span style='font-size:12.5px;color:#8A97A8'>✓ 已改码</span>";
+              document.getElementById("fm_"+id).style.display="none";
+              // 刷新卡片上的码显示
+              var spans=document.querySelectorAll("#fm_"+id);
+              var fn=document.getElementById("fm_"+id).parentNode;
+              var codes=fn.querySelectorAll("b");
+              if(codes.length>=2){codes[codes.length-2].textContent=nd;codes[codes.length-1].textContent=ne;}
+            }else{
+              okb.disabled=false;okb.textContent="确认";
+              mg.style.color="#ff8a8a";mg.textContent=d.msg||"修改失败";
+            }
+          })
+          .catch(function(){okb.disabled=false;okb.textContent="确认";mg.style.color="#ff8a8a";mg.textContent="网络异常";});
+      }
+    }
+    nextFile();
+    return;
+    xhr.send(fd);
+    return;
+    fetch("/share/up",{method:"POST",body:fd}).then(function(r){return r.json()}).then(function(d){
+      if(d.ok){
+        document.querySelector(".box").innerHTML=
+          "<h1>✅ 分享成功</h1>"+
+          "<div class='file' style='margin:14px 0'><div class='fi'>📄</div><div class='fn'><b>"+d.name+"</b><span>"+d.sizeKB+" KB · 归档于 "+d.dir+"</span></div></div>"+
+          "<div style='background:rgba(217,165,33,.12);border:1px solid rgba(217,165,33,.4);border-radius:10px;padding:12px 14px;margin-bottom:10px;text-align:center'><span style='color:#4a5a70;font-size:12px'>提取码（发给要下载的人）</span><br><b style='color:#1B4A7A;font-size:19px;letter-spacing:2px'>"+escX(d.dlPw)+"</b></div>"+
+          "<div style='background:rgba(176,58,46,.15);border:1px solid rgba(176,58,46,.5);border-radius:10px;padding:12px 14px;margin-bottom:16px;text-align:center'><span style='color:#4a5a70;font-size:12px'>删除码（删除用）</span><br><b style='color:#A93226;font-size:19px;letter-spacing:2px'>"+escX(d.delPw)+"</b></div>"+
+          "<p style='font-size:12.5px;margin-bottom:10px'>共享地址：<b style='color:#8a6d1f'>tl.efcc.cc/share</b>（发这一个就够了）</p>"+
+          "<p style='font-size:10.5px;line-height:1.8;color:#8A97A8;text-align:left;margin-bottom:12px;padding:9px 11px;background:#F4F7FB;border:1px solid #d7dfea;border-radius:8px'>📌 文件保存有效期目前为长期；平台保留调整有效期的权利，由此造成的损失本站不负责。上传过程中的断线、中断等造成的传输损失本站不负责。</p>"+
+          "<a href='/share/up' style='display:block;text-align:center;padding:11px;border-radius:10px;border:1px solid rgba(27,74,122,.3);color:#1B4A7A;background:#fff;text-decoration:none;font-size:13.5px'>再传一个</a>"
+      }else{
+        err.textContent=d.msg||"上传失败，请重试";
+        err.style.display="block";
+        btn.disabled=false;btn.textContent="上 传";
+        window.scrollTo(0,0);
+      }
+    }).catch(function(){
+      err.textContent="网络异常——文件可能较大，请耐心重试";
+      err.style.display="block";
+      btn.disabled=false;btn.textContent="上 传";
+    });
+  });
+})();
+</script>
+<div style="margin-top:14px;padding:11px 13px;background:#F4F7FB;border:1px solid #d7dfea;border-radius:10px;text-align:left">
+<b style="color:#8a6d1f;font-size:16px">📌 上传须知</b>
+<p id="noticeBody" style="text-align:left;font-size:15px;line-height:1.9;margin:6px 0 0;color:#5F7188">加载中…</p>
+</div>
+</div><script data-vt="share">(function(){var s=document.currentScript;if(!s)return;var t=s.getAttribute("data-vt")||"home",sum=t==="home"?1:0;
+fetch("/__visit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({t:t,sum:sum})}).then(function(r){return r.json()}).then(function(d){
+var e=document.createElement("div");e.className="visit-badge";if(t==="home"){var fn=document.querySelector(".foot-note");if(fn){var p=document.createElement("p");p.className="foot-note";p.style.marginTop="6px";p.textContent="📊 平台累计浏览 "+d.total+" 次 · 访客 "+d.uv+" 人";fn.parentNode.insertBefore(p,fn.nextSibling);return;}e.style.cssText="text-align:center;font-size:12.5px;color:#8a94a6;padding:4px 0 26px";}else{e.style.cssText="text-align:center;font-size:12.5px;color:#8a94a6;padding:6px 0 26px";}
+e.textContent=sum?("📊 平台累计浏览 "+d.total+" 次 · 访客 "+d.uv+" 人"):("📊 本工具浏览 "+d.pv+" 次 · 访客 "+d.uv+" 人");
+document.body.appendChild(e);}).catch(function(){})})();</script></body></html>
