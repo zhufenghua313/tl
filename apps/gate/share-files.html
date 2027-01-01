@@ -1,0 +1,89 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>文件分享站</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316233b'/%3E%3Cpath d='M13 21a4 4 0 0 1 4-4h10.5l4.5 5.5H47a4 4 0 0 1 4 4V43a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4z' fill='%23E8BC4F'/%3E%3Cpath d='M13 27h38' stroke='%2316233b' stroke-width='1.6' opacity='.35'/%3E%3C/svg%3E"/><style>:root{--deep:#1B4A7A;--gold:#C9A227;--goldL:#E8BC4F;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:"Microsoft YaHei",sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f0f2f5;}
+.box{background:#fff;border:1px solid #d7dfea;border-radius:16px;padding:36px 30px;width:min(94vw,460px);box-shadow:0 12px 32px rgba(9,30,66,.12);}
+h1{color:#1B4A7A;font-size:30px;margin-bottom:10px;text-align:center;}
+h1::before{content:'';display:block;width:44px;height:6px;background:#C9A227;border-radius:3px;margin:0 auto 14px;}
+p{color:#5F7188;font-size:17px;margin-bottom:18px;text-align:center;line-height:1.9;}
+input{width:100%;padding:15px 16px;border-radius:10px;border:1.5px solid #d7dfea;background:#fff;color:#1B4A7A;font-size:19px;margin-bottom:14px;outline:none;text-align:center;letter-spacing:1px;}
+input:focus{border-color:#1B4A7A;}
+button{width:100%;padding:15px;border:none;border-radius:10px;cursor:pointer;font-size:18px;font-weight:bold;background:#1B4A7A;color:#fff;}
+button:hover{background:#153a61;}
+.err{color:#c0392b;margin-bottom:12px;font-size:16.5px;text-align:center;}
+.file{display:flex;align-items:center;flex-wrap:wrap;row-gap:8px;gap:12px;background:#F4F7FB;border:1px solid #d7dfea;border-radius:12px;padding:14px 16px;margin-bottom:10px;}/*v6.9e:允许换行；2026-11-27浅色化*/
+.file .fi{width:34px;height:34px;flex:0 0 34px;font-size:24px;line-height:1;overflow:hidden;display:flex;align-items:center;justify-content:center;}/*v6.9c:图标加硬尺寸牢笼——MuMu的WebView字体把emoji撑爆导致挤压文件名*/
+input[type=checkbox]{width:19px;height:19px;padding:0;margin:0 4px 0 0;flex-shrink:0;text-align:left;accent-color:#1B4A7A;}/*v6.9d:复选框免疫全宽input样式——真凶是它355px宽吃掉整行*/
+.file .fn{flex:1 1 120px;min-width:0;overflow:hidden;}.file a,.file button{white-space:nowrap;flex-shrink:0;width:auto;}/*v6.9f:行内小按钮免疫全局button{width:100%}——同复选框病根*/
+.file .fn b{color:#1B4A7A;font-size:18px;display:block;word-break:break-all;}
+.file .fn span{color:#5F7188;font-size:15px;}
+.file a{flex-shrink:0;display:inline-block;padding:11px 20px;border-radius:9px;background:#1B4A7A;color:#fff;font-weight:700;font-size:16.5px;text-decoration:none;}
+.file a:hover{background:#153a61;}
+.note{color:#5F7188;font-size:15px;margin-top:16px;text-align:center;line-height:1.8;}
+/* 2026-11-29 清爽化：body 转浅灰白，白系内联逐条精确换浅色（金色元素保金改深金） */</style></head><body><nav style="position:fixed;top:0;left:0;right:0;z-index:50;background:#f0f2f5;backdrop-filter:blur(8px)"><div style="max-width:496px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;box-sizing:border-box"><a href="/" style="display:flex;align-items:center;gap:9px;color:#1B4A7A;font-weight:700;font-size:14.5px;letter-spacing:1.5px;text-decoration:none"><span style="width:9px;height:9px;border-radius:50%;background:#E34B4B;box-shadow:0 0 10px 2px rgba(227,75,75,.7);flex:none"></span>欢乐工具站</a><span style="display:flex;gap:8px"><a href="/share" style="font-size:13.5px;color:#1B4A7A;text-decoration:none;border:1px solid rgba(27,74,122,.3);padding:6px 14px;border-radius:99px;background:#fff;font-weight:600;white-space:nowrap">← 返回文件分享站</a></span></div></nav><div class="box" style="width:min(94vw,560px)">
+<h1>📁 文件分享站</h1>
+
+<div id="dlBatchBar" style="display:none;align-items:center;gap:10px;margin-bottom:12px;padding:10px 12px;background:rgba(232,188,79,.07);border:1px solid rgba(232,188,79,.3);border-radius:10px;flex-wrap:wrap"><label style="display:flex;align-items:center;gap:6px;font-size:14px;color:#5F7188;cursor:pointer"><input type="checkbox" onchange="var q=document.querySelectorAll('.dlChk');for(var i=0;i<q.length;i++)q[i].checked=this.checked" style="accent-color:#E8BC4F">全选</label><button type="button" onclick="dlBatch(1)" style="background:linear-gradient(135deg,#D9A521,#E8BC4F);color:#14213D;border:none;border-radius:8px;padding:8px 16px;font-size:14px;font-weight:700;cursor:pointer">⬇ 一键全部下载</button><button type="button" onclick="dlBatch(0)" style="background:#fff;color:#8a6d1f;border:1px solid rgba(232,188,79,.55);border-radius:8px;padding:8px 16px;font-size:14px;cursor:pointer">下载所选</button><span id="dlStat" style="font-size:12.5px;color:#8A97A8"></span></div>
+<div id="dlList"></div>
+<div id="appTip" style="display:none;margin:0 0 12px;padding:10px 13px;background:#fff;border:1px solid rgba(232,188,79,.45);border-radius:10px;font-size:13.5px;line-height:1.8;color:#5F7188">📱 您正在<b style="color:#8a6d1f">APP内浏览</b>——下载若不弹窗：点每行 <b style="color:#8a6d1f">📋复制链接</b>，然后打开手机浏览器粘贴打开即可下载</div>
+<script>/* v6.41 静态化：数据经 /share/api/files 取件，rows 客户端渲染（逻辑与 Worker 版一致） */
+(function(){
+var T=new URLSearchParams(location.search).get("t")||"";
+var escX=function(x){return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")};
+var fmt=function(n){return n>=1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB"};
+var list=document.getElementById("dlList");
+function fail(msg){list.innerHTML='<p style="padding:30px 0;color:#c0392b">'+escX(msg)+"</p>"}
+if(!T){fail("链接无效或已过期");return;}
+fetch("/share/api/files?t="+encodeURIComponent(T)).then(function(r){return r.json()}).then(function(d){
+if(!d||!d.ok){fail(d&&d.msg||"链接无效或已过期");return;}
+var W=d.wv;
+if(W)document.getElementById("appTip").style.display="block";
+var html="";
+if(!d.count){html+='<p style="padding:30px 0">您要的文件暂不在共享文件夹（可能已被移走或改名）——请联系分享人</p>';}
+else html+=d.files.map(function(f){
+var fid=f.path?f.path+"/"+f.name:f.name;
+var du="/share/dl/"+encodeURIComponent(fid)+"?t="+encodeURIComponent(T);
+return '<div class="file"><input type="checkbox" class="dlChk" data-url="'+du+'" style="flex-shrink:0;accent-color:#E8BC4F;margin:0 2px 0 0" title="勾选后可批量下载"><div class="fi">📄</div><div class="fn"><b>'+escX(f.name)+'</b><span>'+fmt(f.size)+(f.path?" · "+escX(f.path):"")+'</span></div><a href="'+du+'">下载</a>'+(W?'<button type="button" onclick="cpL(this)" style="background:#fff;color:#8a6d1f;border:1px solid rgba(232,188,79,.55);border-radius:7px;padding:7px 11px;font-size:13px;cursor:pointer">📋复制链接</button>':"")+"</div>";
+}).join("");
+list.innerHTML=html;
+if(d.count>1)document.getElementById("dlBatchBar").style.display="flex";
+/* v6.9i 取件提示：仅当无批量栏时插到首个文件前（与原版位置逻辑一致） */
+var fc=document.querySelector(".file");
+if(fc&&fc.parentNode&&!fc.parentNode.previousElementSibling){
+var tip=document.createElement("div");
+tip.style.cssText="margin:0 0 14px;padding:9px 12px;font-size:13.5px;line-height:1.8;color:#8a6d1f;background:#fff7e0;border:1px solid #f5d98a;border-radius:8px";
+tip.innerHTML="⏳ 点“下载”后服务器取件约需几秒到几十秒——浏览器开始下载前请耐心等待，<b>勿重复点击</b>";
+fc.parentNode.parentNode.insertBefore(tip,fc.parentNode);
+}
+if(d.count)startWarm();
+}).catch(function(){fail("网络异常——请刷新重试");});
+})();
+</script>
+<script>/* v6.9i防连点：下载链接点击后8秒内禁重复+取件提示 */
+(function(){
+document.addEventListener('click',function(ev){
+var a=ev.target.closest&&ev.target.closest('a[href*="/share/dl/"]');
+if(!a)return;
+if(a.dataset.busy){ev.preventDefault();return}
+a.dataset.busy='1';
+var o=a.textContent;
+a.textContent='已开始取件…请勿重复点击';
+a.style.opacity='.55';
+setTimeout(function(){a.dataset.busy='';a.textContent=o;a.style.opacity=''},8000);
+});
+var fc=document.querySelector('.file');
+if(fc&&fc.parentNode&&!fc.parentNode.previousElementSibling){
+var tip=document.createElement('div');
+tip.style.cssText='margin:0 0 14px;padding:9px 12px;font-size:13.5px;line-height:1.8;color:#8a6d1f;background:#fff7e0;border:1px solid #f5d98a;border-radius:8px';
+tip.innerHTML='⏳ 点“下载”后服务器取件约需几秒到几十秒——浏览器开始下载前请耐心等待，<b>勿重复点击</b>';
+fc.parentNode.parentNode.insertBefore(tip,fc.parentNode);
+}
+})();
+function cpL(btn){var c=btn.parentNode.querySelector('.dlChk');var u=location.origin+c.getAttribute('data-url');var t2=document.createElement('textarea');t2.value=u;t2.style.position='fixed';t2.style.opacity='0';document.body.appendChild(t2);t2.select();t2.setSelectionRange(0,9999);try{document.execCommand('copy');btn.textContent='已复制✓';setTimeout(function(){btn.textContent='📋复制链接';},1800);}catch(e){prompt('请手动复制下载链接：',u);}t2.remove();}
+function dlBatch(all){var q=[].slice.call(document.querySelectorAll('.dlChk'));var list=all?q:q.filter(function(c){return c.checked});var st=document.getElementById('dlStat');if(!list.length){st.textContent='请先勾选要下载的文件';return;}st.textContent='开始下载 '+list.length+' 个文件…（多个文件会逐个开始，请允许浏览器连续下载）';list.forEach(function(c,i){setTimeout(function(){var f=document.createElement('iframe');f.style.display='none';f.src=c.getAttribute('data-url');document.body.appendChild(f);},i*1500);});}
+/* v6.11 预热钟（v6.41 改渲染后启动）：静默逐个备好直链——之后点下载秒开始 */
+function startWarm(){var qs=[].slice.call(document.querySelectorAll('.dlChk')).map(function(c){return c.getAttribute('data-url')}).filter(Boolean);var wi=0;function wnext(){if(wi>=qs.length)return;var u=qs[wi++];var fm=u.match(/\/share\/dl\/([^?]+)/);var tm=u.match(/[?&]t=([^&]+)/);if(!fm||!tm)return wnext();try{fetch('/share/warm?f='+fm[1]+'&t='+tm[1]).then(function(){wnext()}).catch(function(){wnext()});}catch(e){wnext()}}wnext();}
+</script><script data-vt="share">(function(){var s=document.currentScript;if(!s)return;var t=s.getAttribute("data-vt")||"home",sum=t==="home"?1:0;
+fetch("/__visit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({t:t,sum:sum})}).then(function(r){return r.json()}).then(function(d){
+var e=document.createElement("div");e.className="visit-badge";if(t==="home"){var fn=document.querySelector(".foot-note");if(fn){var p=document.createElement("p");p.className="foot-note";p.style.marginTop="6px";p.textContent="📊 平台累计浏览 "+d.total+" 次 · 访客 "+d.uv+" 人";fn.parentNode.insertBefore(p,fn.nextSibling);return;}e.style.cssText="text-align:center;font-size:12.5px;color:#8a94a6;padding:4px 0 26px";}else{e.style.cssText="text-align:center;font-size:12.5px;color:#8a94a6;padding:6px 0 26px";}
+e.textContent=sum?("📊 平台累计浏览 "+d.total+" 次 · 访客 "+d.uv+" 人"):("📊 本工具浏览 "+d.pv+" 次 · 访客 "+d.uv+" 人");
+document.body.appendChild(e);}).catch(function(){})})();</script></body></html>
