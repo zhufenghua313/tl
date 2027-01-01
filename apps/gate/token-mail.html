@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>找回 GitHub 令牌</title><style>
+:root{--deep:#14213D;--gold:#D9A521;--goldL:#E8BC4F;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:"Microsoft YaHei",sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f0f2f5;}
+.box{background:#fff;border:1px solid #d7dfea;border-radius:16px;padding:36px 32px;width:min(92vw,400px);text-align:center;box-shadow:0 12px 32px rgba(9,30,66,.12);}
+h1{color:#fff;font-size:19px;margin-bottom:8px;}p{color:#5F7188;font-size:13px;margin-bottom:18px;line-height:1.7;}
+input{width:100%;padding:12px 15px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-size:14px;margin-bottom:12px;outline:none;text-align:center;}
+input:focus{border-color:var(--gold);}
+button{width:100%;padding:15px;border:none;border-radius:10px;cursor:pointer;font-size:18px;font-weight:bold;background:linear-gradient(135deg,var(--gold),var(--goldL));color:#14213D;}
+.ok{color:#7ED8A0;margin-bottom:12px;font-size:14px;}.err{color:#E88;margin-bottom:12px;font-size:13.5px;}
+a{color:var(--goldL);font-size:12.5px;text-decoration:none;display:inline-block;margin-top:14px;}
+</style></head><body><nav style="position:fixed;top:0;left:0;right:0;z-index:50;background:#f0f2f5;backdrop-filter:blur(8px)"><div style="max-width:900px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;box-sizing:border-box"><a href="/" style="display:flex;align-items:center;gap:9px;color:#1B4A7A;font-weight:700;font-size:14.5px;letter-spacing:1.5px;text-decoration:none"><span style="width:9px;height:9px;border-radius:50%;background:#E34B4B;box-shadow:0 0 10px 2px rgba(227,75,75,.7);flex:none"></span>欢乐工具站</a><span style="display:flex;gap:8px"><a href="/share/admin.html" style="font-size:13.5px;color:#1B4A7A;text-decoration:none;border:1px solid rgba(27,74,122,.3);padding:6px 14px;border-radius:99px;background:#fff;font-weight:600;white-space:nowrap">⚙️ 后台管理</a><a href="/" style="font-size:13.5px;color:#1B4A7A;text-decoration:none;border:1px solid rgba(27,74,122,.3);padding:6px 14px;border-radius:99px;background:#fff;font-weight:600;white-space:nowrap">← 返回工具站</a></span></div></nav><div class="box">
+<h1>🔑 找回 GitHub 令牌</h1>
+<p>输入本站的找回邮箱，云端备份的令牌将发送到邮箱</p>
+
+
+<div id="msgBox" style="display:none;font-size:13.5px;margin-bottom:14px"></div>
+<form method="POST" action="/tool/__auth/token-mail">
+<input type="email" name="email" placeholder="找回邮箱" required>
+<button type="submit">发送令牌到邮箱</button>
+</form>
+<a href="/tool/admin.html">← 返回登录</a>
+</div><script>
+(function(){
+var QS=new URLSearchParams(location.search);
+var mb=document.getElementById("msgBox");
+var okT=QS.get("ok"),errT=QS.get("err");
+if(okT||errT){mb.style.display="block";mb.textContent=(okT?"✅ ":"")+(okT||errT);mb.style.color=okT?"#7ED8A0":"#E88";}
+})();
+</script></body></html>

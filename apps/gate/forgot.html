@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title><span id="t0"></span> · 找回密码</title><style>
+:root{--deep:#14213D;--gold:#D9A521;--goldL:#E8BC4F;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:"Microsoft YaHei",sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;
+background:#f0f2f5;}
+.box{background:#fff;border:1px solid #d7dfea;border-radius:16px;
+padding:38px 34px;width:min(92vw,380px);text-align:center;box-shadow:0 12px 32px rgba(9,30,66,.12);}
+h1{color:#fff;font-size:21px;margin-bottom:6px;}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--goldL);margin-right:8px;animation:br 2s infinite;}
+@keyframes br{50%{opacity:.25;}}
+p{color:#5F7188;font-size:13px;margin-bottom:20px;line-height:1.7;}
+input{width:100%;padding:13px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.2);
+background:rgba(255,255,255,.08);color:#fff;font-size:15px;margin-bottom:14px;outline:none;text-align:center;}
+button{width:100%;padding:13px;border:none;border-radius:10px;font-size:15px;font-weight:bold;cursor:pointer;
+background:linear-gradient(135deg,var(--gold),var(--goldL));color:#14213D;}
+.msg{font-size:13.5px;margin-bottom:14px;border-radius:8px;padding:10px;}
+.msg.ok{color:#7FE0A8;background:rgba(46,125,79,.15);}
+.msg.err{color:#E88;background:rgba(176,58,46,.15);}
+a{color:var(--goldL);font-size:12.5px;text-decoration:none;display:inline-block;margin-top:16px;opacity:.8;}
+</style></head><body><nav style="position:fixed;top:0;left:0;right:0;z-index:50;background:#f0f2f5;backdrop-filter:blur(8px)"><div style="max-width:900px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;box-sizing:border-box"><a href="/" style="display:flex;align-items:center;gap:9px;color:#1B4A7A;font-weight:700;font-size:14.5px;letter-spacing:1.5px;text-decoration:none"><span style="width:9px;height:9px;border-radius:50%;background:#E34B4B;box-shadow:0 0 10px 2px rgba(227,75,75,.7);flex:none"></span>欢乐工具站</a><span style="display:flex;gap:8px"><a href="/share/admin.html" style="font-size:13.5px;color:#1B4A7A;text-decoration:none;border:1px solid rgba(27,74,122,.3);padding:6px 14px;border-radius:99px;background:#fff;font-weight:600;white-space:nowrap">⚙️ 后台管理</a><a href="/" style="font-size:13.5px;color:#1B4A7A;text-decoration:none;border:1px solid rgba(27,74,122,.3);padding:6px 14px;border-radius:99px;background:#fff;font-weight:600;white-space:nowrap">← 返回工具站</a></span></div></nav><div class="box">
+<h1><span class="dot"></span><span id="t1"></span> · 找回密码</h1>
+<p>这里只重置「<span id="t2"></span>」后台的进入密码<br>其他平台的密码不受影响，请到对应平台单独找回</p>
+
+<div id="msgBox" class="msg" style="display:none"></div>
+<form method="POST" action="/soft/__auth/forgot">
+<input type="hidden" name="s" value="" id="sField">
+<input type="email" name="email" placeholder="您的邮箱" required autofocus>
+<button type="submit">发送找回邮件</button></form>
+<a href="/apps/station-admin/index.html" id="backLink">← 返回登录</a>
+</div><script>
+(function(){
+var FN={station:["欢乐工具站·平台总后台","/apps/station-admin/index.html"],platform:["程序制作平台","/apps/platform/index.html"],sports:["运动会管理系统","/apps/sports/index.html"]};
+var QS=new URLSearchParams(location.search);
+var NM=FN[QS.get("s")]||FN.sports;
+document.title=NM[0]+" · 找回密码";
+document.getElementById("t0").textContent=NM[0];
+document.getElementById("t1").textContent=NM[0];
+document.getElementById("t2").textContent=NM[0];
+document.getElementById("backLink").setAttribute("href",NM[1]);
+document.getElementById("sField").setAttribute("value",QS.get("s")||"sports");
+var mb=document.getElementById("msgBox");
+var okT=QS.get("ok"),errT=QS.get("err");
+if(okT||errT){mb.style.display="block";mb.textContent=okT||errT;mb.className="msg "+(okT?"ok":"err");}
+})();
+</script></body></html>
