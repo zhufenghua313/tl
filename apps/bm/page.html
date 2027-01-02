@@ -112,12 +112,15 @@ function collect(fields,pre){
   return {d:d,miss:miss};
 }
 function load(){
-  fetch("/bm/api/config/"+SLUG).then(function(r){return r.json()}).then(function(d){
-    if(!d.ok){$("t1").textContent=d.err==="expired"?"系统已过期":"系统不存在";$("meta").textContent=d.err==="expired"?"该报名签到系统有效期已到，数据已自动清理。":"请核对网址，或回到总系统重新创建。";return}
+  /* v6.46 体检优化：双 fetch 合一（原版两个并发 config 请求，API 负载减半；行为不变） */
+  fetch("/bm/api/config/" + encodeURIComponent(SLUG)).then(function(r){return r.json()}).then(function(d){
+    if (d && d.ok === false) {
+      document.body.innerHTML = '<div style="min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:sans-serif"><div style="font-size:42px">🗑</div><h2 style="color:#1B4A7A;margin:12px 0 6px">' + (d.err==="expired"?"该报名签到系统有效期已到":"该报名签到系统已删除或不存在") + '</h2><p style="color:#6B7280;margin-bottom:22px">可能已到期自动清除，或主办方已主动删除</p><a href="/bm/" style="padding:12px 26px;background:#1B4A7A;color:#fff;border-radius:10px;text-decoration:none;font-size:15px">前往「在线报名签到系统」首页</a></div>';
+      return;
+    }
     CFG=d;
     if(MODE==="reg")renderReg();else if(MODE==="chk")renderChk();else renderManage();
   }).catch(function(){$("t1").textContent="网络异常，请刷新重试"});
-  fetch("/bm/api/config/" + encodeURIComponent(SLUG)).then(function(r){return r.json()}).then(function(d){ if (d && d.ok === false) { document.querySelector(".card") ? null : 0; document.body.innerHTML = '<div style="min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:sans-serif"><div style="font-size:42px">🗑</div><h2 style="color:#1B4A7A;margin:12px 0 6px">该报名签到系统已删除或不存在</h2><p style="color:#6B7280;margin-bottom:22px">可能已到期自动清除，或主办方已主动删除</p><a href="/bm/" style="padding:12px 26px;background:#1B4A7A;color:#fff;border-radius:10px;text-decoration:none;font-size:15px">前往「在线报名签到系统」首页</a></div>'; } });
 }
 function banner(){
   /* 【15:01 站长】精简：详细说明在活动首页，这里只留一行主办 */
