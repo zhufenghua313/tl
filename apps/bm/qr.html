@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>二维码展示页 · 欢乐工具站</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231B4A7A'/%3E%3Ctext x='32' y='44' font-size='30' text-anchor='middle' fill='%23fff' font-family='serif' font-weight='bold'%3E欢%3C/text%3E%3C/svg%3E">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--navy:#1B4A7A;--ink:#111418;--sub:#6B7280;--line:#D0D8E4}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:#E9EFF7;color:var(--ink);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;display:flex;flex-direction:column}
+.topbar{background:#E9EFF7;display:flex;align-items:center;justify-content:space-between;padding:14px 22px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:16px;color:var(--navy);letter-spacing:1.5px;text-decoration:none}
+.brand .lamp{width:10px;height:10px;border-radius:50%;background:#E34B4B;box-shadow:0 0 10px 2px rgba(227,75,75,.7);flex:none}
+.topbar a{color:var(--sub);font-size:14.5px;text-decoration:none}
+.main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 20px 30px}
+h1{font-size:clamp(24px,4.5vw,42px);color:var(--navy);margin-bottom:6px}
+.org{font-size:clamp(15px,2.4vw,22px);color:var(--sub);margin-bottom:22px}
+.qrbox{background:#fff;padding:clamp(18px,3vw,34px);border-radius:20px;box-shadow:0 4px 24px rgba(27,74,122,.14);display:inline-block}
+#qr img,#qr canvas{display:block}
+.tip{margin-top:20px;font-size:clamp(14px,2vw,19px);color:var(--ink)}
+.url{margin-top:8px;font-size:clamp(12px,1.6vw,15px);color:var(--sub);font-family:monospace;word-break:break-all}
+.loading{color:var(--sub);padding:80px 0;font-size:15px}
+.foot{color:var(--sub);font-size:12px;padding:14px;text-align:center}
+</style>
+</head>
+<body>
+<div class="topbar"><a class="brand" href="/bm/"><span class="lamp"></span>欢乐工具站</a><a id="homeLink" href="#">返回活动首页</a></div>
+<div class="main" id="main"><div class="loading">正在加载…</div></div>
+<div class="foot">在线报名签到 · 由 <a href="/" style="color:#0F6CBD;text-decoration:none">欢乐工具站</a> 提供技术支持</div>
+<script>
+var parts = location.pathname.split("/");
+var SLUG = parts[2] || "";
+var KIND = parts[4] === "chk" ? "chk" : "reg";
+document.getElementById("homeLink").href = "/bm/" + SLUG + "/";
+fetch("/bm/api/config/" + encodeURIComponent(SLUG)).then(function(r){return r.json()}).then(function(d){
+  document.title = d.name + " · " + (KIND === "chk" ? "签到" : "报名") + "二维码";
+  var url = "/bm/" + SLUG + (KIND === "chk" ? "/checkin" : "/register/");
+  var full = location.origin + url;
+  var isChk = KIND === "chk";
+  document.getElementById("main").innerHTML =
+    "<h1>" + esc(d.name) + (isChk ? " · 签到二维码" : " · 报名二维码") + "</h1>"
+    + (d.org ? '<div class="org">主办方：' + esc(d.org) + "</div>" : "")
+    + '<div class="qrbox"><div id="qr"></div></div>'
+    + '<div class="tip">' + (isChk ? "✅ 到场请扫码签到" : "📝 请扫码填写报名信息") + "</div>"
+    + '<div class="url">' + full + "</div>";
+  new QRCode(document.getElementById("qr"), { text: full, width: Math.min(420, window.innerWidth * 0.62), height: Math.min(420, window.innerWidth * 0.62), correctLevel: QRCode.CorrectLevel.M });
+}).catch(function(){
+  document.getElementById("main").innerHTML = '<div class="loading">加载失败，请刷新重试</div>';
+});
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+</script>
+</body>
+</html>

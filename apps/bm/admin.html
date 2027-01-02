@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>报名系统总后台 · 欢乐工具站</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231B4A7A'/%3E%3Ctext x='32' y='44' font-size='30' text-anchor='middle' fill='%23fff' font-family='serif' font-weight='bold'%3E报%3C/text%3E%3C/svg%3E">
+<style>
+:root{--page:#E9EFF7;--soft:#EEF3F8;--line:#D0D8E4;--navy:#1B4A7A;--ink:#111418;--sub:#6B7280;--bad:#C0392B;--ok:#2E7D32}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--page);min-height:100vh;color:var(--ink);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px}
+.topbar{position:sticky;top:0;z-index:9;background:#E9EFF7;backdrop-filter:blur(8px)}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;height:52px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:15.5px;color:var(--navy);letter-spacing:1.5px;text-decoration:none}
+.brand .lamp{width:9px;height:9px;border-radius:50%;background:#E34B4B;box-shadow:0 0 10px 2px rgba(227,75,75,.7);flex:none}
+.topbar a{color:var(--sub);font-size:14px;text-decoration:none}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 20px;margin:20px 0;box-shadow:0 6px 22px rgba(27,74,122,.06)}
+h2{font-size:17px;color:var(--navy);margin-bottom:12px}
+input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:15px;background:var(--soft);outline:none}
+button.go{width:100%;margin-top:14px;padding:13px;border:none;border-radius:12px;background:linear-gradient(135deg,#1B4A7A,#0F6CBD);color:#fff;font-size:15.5px;font-weight:700;letter-spacing:2px;cursor:pointer;font-family:inherit}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 4px;border-bottom:1px solid var(--line);font-size:14px}
+.srow:last-child{border:none}
+.srow .info{flex:1}
+.srow .info b{color:var(--navy)}
+.srow .info .sub{font-size:12px;color:var(--sub);margin-top:4px;line-height:1.7}
+.srow .ops{display:flex;gap:6px;flex:none}.erow{margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--sub)}
+.erow .dinput{width:64px;padding:5px 7px;border:1px solid var(--line);border-radius:7px;font-size:13px;font-family:inherit}
+.erow .pinput{width:170px;padding:5px 7px;border:1px solid var(--line);border-radius:7px;font-size:13px;font-family:inherit}
+.srow button{padding:8px 12px;border-radius:99px;border:1px solid #E7C1BA;background:#fff;color:var(--bad);font-size:12.5px;cursor:pointer;font-family:inherit}
+.srow button.ext{border-color:#C9D7EC;background:#EDF2FA;color:#4A6BA8}
+.warn{font-size:12px;color:var(--sub);line-height:1.9;margin-top:10px}
+#msg{margin-top:12px;font-size:13.5px;color:var(--sub)}
+h3{font-size:15px;color:var(--navy);margin:14px 0 4px}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap"><a class="brand" href="/"><span class="lamp"></span>欢乐工具站</a><a href="/bm/" id="exitAdm">退出总管理返回系统首页</a></div></div>
+<div class="wrap">
+<div class="card" id="loginCard">
+  <h2>🛠 在线报名签到系统总后台管理</h2>
+  <p style="font-size:13.5px;color:var(--sub);line-height:2">管理员专属：查看全部系统、延长有效期、清理逾期系统</p>
+  <input type="password" id="pw" placeholder="管理员密码" style="margin-top:12px">
+  <button class="go" id="in">进 入</button>
+  <div id="msg"></div>
+  <p class="warn">忘记密码？<a href="javascript:void(0)" id="fgt" style="color:#0F6CBD">点此邮箱找回</a>（发送验证码到绑定邮箱）</p>
+  <div id="fgtBox" style="display:none;margin-top:12px;padding:14px;background:var(--soft);border-radius:12px">
+    <div id="fgtStep1">
+      <label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px">第 1 步：输入绑定的接收邮箱</label>
+      <input type="text" id="fgEmail" placeholder="例：197576@163.com">
+      <button class="go" id="fgSend" style="margin-top:10px;padding:11px;letter-spacing:1px">发送验证码</button>
+    </div>
+    <div id="fgtStep2" style="display:none">
+      <label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px">第 2 步：输入邮箱收到的 6 位验证码</label>
+      <input type="text" id="fgCode" maxlength="6" placeholder="6 位数字" style="letter-spacing:4px">
+      <label style="display:block;font-size:13px;font-weight:600;margin:10px 0 6px">第 3 步：设置新密码（至少 6 位）</label>
+      <input type="password" id="fgNew">
+      <button class="go" id="fgDo" style="margin-top:10px;padding:11px;letter-spacing:1px">重置密码</button>
+    </div>
+    <div id="fgMsg" style="font-size:13px;color:var(--sub);margin-top:8px"></div>
+  </div>
+</div>
+<div class="card" id="listCard" style="display:none">
+  <h2 style="margin-bottom:18px">🛠 在线报名签到系统总后台管理</h2>
+  <div style="margin-bottom:18px;padding:14px;background:var(--soft);border-radius:12px">
+    <b style="font-size:14px;color:var(--navy)">📝 申请须知编辑（展示在总前台申请页顶部）</b>
+    <textarea id="ntc" style="width:100%;min-height:130px;margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:13.5px;line-height:1.9"></textarea>
+    <button id="ntcSave" style="margin-top:8px;padding:9px 18px;border:none;border-radius:99px;background:#1B4A7A;color:#fff;font-size:13px;cursor:pointer;font-family:inherit">保存须知</button>
+    <span id="ntcMsg" style="font-size:12.5px;color:var(--sub);margin-left:10px">每行一条，自动带序号圆点</span>
+  </div>
+  <h2>📋 全部系统 <span id="cnt" style="font-weight:400;color:var(--sub);font-size:13px"></span></h3>
+  <div id="list"></div>
+  <div class="card" style="margin-top:18px;background:var(--soft)"><b style="font-size:14px;color:var(--navy)">🔑 修改总后台密码（当前登录密码自动验证）</b><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center"><input type="password" id="anpw1" placeholder="新密码（至少 6 位）" style="width:180px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13.5px;font-family:inherit"><input type="password" id="anpw2" placeholder="再输一遍" style="width:150px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13.5px;font-family:inherit"><button id="anpwGo" style="padding:8px 16px;border:none;border-radius:8px;background:#1B4A7A;color:#fff;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">确认修改</button><span id="anpwMsg" style="font-size:12.5px;color:var(--sub)"></span></div></div>
+  <div class="warn">⚠️ 「到期」后系统不会立刻消失，任何访问都会触发自动清理；也可在此手动删除。剩余天数直接改数字（改完自动保存）；客户密码框留空不改、填了即改。</div>
+</div>
+</div>
+<script>
+function $(i){return document.getElementById(i)}
+var PW="";
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+$("in").onclick=function(){PW=$("pw").value;load()};
+$("pw").addEventListener("keydown",function(e){if(e.key==="Enter"){PW=$("pw").value;load()}});
+$("anpwGo").onclick=function(){
+  var n1=$("anpw1").value, n2=$("anpw2").value, m=$("anpwMsg");
+  if(!n1||n1.length<6){m.textContent="⚠️ 新密码至少 6 位";return}
+  if(n1!==n2){m.textContent="⚠️ 两次输入不一致";return}
+  this.disabled=true;m.textContent="提交中…";
+  fetch("/bm/admin/api/changepw",{method:"POST",headers:{"Content-Type":"application/json","X-Pw":PW},body:JSON.stringify({old:PW,new:n1})})
+  .then(function(r){return r.json()}).then(function(d){
+    $("anpwGo").disabled=false;
+    if(d.ok){PW=n1;$("anpw1").value="";$("anpw2").value="";m.textContent="✅ 已修改（约半分钟内全网生效），本次会话已自动续上"}
+    else m.textContent="⚠️ "+(d.err||"修改失败");
+  }).catch(function(){$("anpwGo").disabled=false;m.textContent="网络异常"});
+};
+$("fgt").onclick=function(){
+  $("fgtBox").style.display="";
+  $("fgtStep1").style.display="";$("fgtStep2").style.display="none";$("fgMsg").textContent="";
+};
+$("fgSend").onclick=function(){
+  var em=$("fgEmail").value.trim();
+  if(!em||em.indexOf("@")<1){$("fgMsg").textContent="请输入邮箱地址";return}
+  $("fgSend").disabled=true;$("fgMsg").textContent="发送中…";
+  fetch("/bm/admin/api/forgot",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:em})})
+  .then(function(r){return r.json()}).then(function(d){
+    $("fgSend").disabled=false;
+    if(d.note==="mailfail"){$("fgMsg").textContent="邮件发送失败，请稍后再试或联系站长";return}
+    $("fgMsg").textContent="✅ 如果邮箱正确，验证码已发出（15 分钟有效），请查收（注意垃圾邮件箱）";
+    $("fgtStep1").style.display="none";$("fgtStep2").style.display="";
+  }).catch(function(){$("fgSend").disabled=false;$("fgMsg").textContent="网络异常"});
+};
+$("fgDo").onclick=function(){
+  var c=$("fgCode").value.trim(),n=$("fgNew").value;
+  if(!c||c.length!==6){$("fgMsg").textContent="请输入 6 位验证码";return}
+  if(!n||n.length<6){$("fgMsg").textContent="新密码至少 6 位";return}
+  $("fgDo").disabled=true;
+  fetch("/bm/admin/api/resetbycode",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:c,new:n})})
+  .then(function(r){return r.json()}).then(function(d){
+    $("fgDo").disabled=false;
+    if(d.ok){$("fgMsg").textContent="✅ 密码已重置，约半分钟后用新密码登录";$("fgtStep2").style.display="none";$("fgtStep1").style.display=""}
+    else $("fgMsg").textContent=d.err||"重置失败";
+  }).catch(function(){$("fgDo").disabled=false;$("fgMsg").textContent="网络异常"});
+};
+function load(){
+  $("msg").textContent="加载中…";
+  fetch("/bm/admin/api/list",{headers:{"X-Pw":PW}}).then(function(r){return r.json()}).then(function(d){
+    if(!d.ok){$("msg").textContent=d.err||"密码不对";return}
+    $("msg").textContent="";
+    $("loginCard").style.display="none";
+    $("listCard").style.display="";
+    fetch("/bm/admin/api/notice",{headers:{"X-Pw":PW}}).then(function(r){return r.json()}).then(function(nd){if(nd.ok)$("ntc").value=nd.text||""}).catch(function(){});
+    $("ntcSave").onclick=function(){
+      $("ntcMsg").textContent="保存中…";
+      fetch("/bm/admin/api/notice",{method:"POST",headers:{"Content-Type":"application/json","X-Pw":PW},body:JSON.stringify({text:$("ntc").value})}).then(function(r){return r.json()}).then(function(d){$("ntcMsg").textContent=d.ok?"✅ 已保存，申请页即时生效":(d.err||"保存失败")}).catch(function(){$("ntcMsg").textContent="网络异常"});
+    };
+    $("cnt").textContent="共 "+d.items.length+" 套 · 报名累计 "+d.regsTotal+" 人次";
+    
+    if(!d.items.length){$("list").innerHTML='<div style="color:var(--sub);font-size:14px;padding:20px 0;text-align:center">还没有系统</div>';return}
+    $("list").innerHTML=d.items.map(function(it){
+      var left=Math.ceil((it.expires-Date.now())/864e5);
+      var st=left<=0?'<span style="color:var(--bad)">已到期</span>':(left+" 天后到期");
+      return '<div class="srow"><div class="info"><b>'+esc(it.name)+'</b> <span style="font-size:12px;color:var(--sub)">/bm/'+esc(it.slug)+'/</span><div class="sub">'+st+' · '+new Date(it.created).toLocaleDateString("zh-CN")+' 建 · 报名 '+it.regCount+' · 签到 '+it.chkCount+(it.org?' · '+esc(it.org):"")+'</div>'
+      + '<div class="erow">剩余 <input class="dinput" data-s="'+esc(it.slug)+'" data-v="'+left+'" value="'+left+'"> 天　客户密码 <input type="password" class="pinput" data-s="'+esc(it.slug)+'" placeholder="留空不改，填了即改"> <span class="emsg" data-s="'+esc(it.slug)+'" style="font-size:12px;color:var(--sub)"></span></div></div>'
+      + '<div class="ops"><button data-a="del" data-s="'+esc(it.slug)+'">删除</button></div></div>';
+    }).join("");
+    function emsg(slug, txt, ok){ var e=document.querySelector('.emsg[data-s="'+slug+'"]'); if(e){ e.textContent=txt; e.style.color=ok?"#2E7D32":"#A93226"; if(txt) setTimeout(function(){ e.textContent="" }, 2500) } }
+    Array.prototype.forEach.call($("list").querySelectorAll(".dinput"), function(inp){
+      inp.onblur = function(){
+        var slug=inp.getAttribute("data-s"), orig=parseInt(inp.getAttribute("data-v"),10), v=parseInt(inp.value,10);
+        if(isNaN(v)||v===orig){ inp.value=orig; return }
+        if(v<0||v>720){ emsg(slug,"⚠️ 范围 0-720",false); inp.value=orig; return }
+        api("extend",{slug:slug,days:v-orig},function(d){ if(d.ok){ inp.setAttribute("data-v",v); emsg(slug,"✅ 已保存",true) } else { inp.value=orig; emsg(slug,d.err||"失败",false) } });
+      };
+    });
+    Array.prototype.forEach.call($("list").querySelectorAll(".pinput"), function(inp){
+      inp.onblur = function(){
+        var slug=inp.getAttribute("data-s"), v=inp.value.trim();
+        if(!v) return;
+        if(v.length<4){ emsg(slug,"⚠️ 至少 4 位",false); inp.value=""; return }
+        if(!confirm("确定把 /bm/"+slug+"/ 的管理密码改成「"+v+"」？改完请告知对方")){ inp.value=""; return }
+        api("resetpw",{slug:slug,pw:v},function(d){ if(d.ok){ inp.value=""; emsg(slug,"✅ 已重置",true) } else emsg(slug,d.err||"失败",false) });
+      };
+    });
+    Array.prototype.forEach.call($("list").querySelectorAll("button[data-a=del]"), function(btn){
+      btn.onclick=function(){ var slug=btn.getAttribute("data-s"); if(!confirm("确定删除系统 /bm/"+slug+"/？全部数据不可恢复！"))return; api("del",{slug:slug},function(){load()}); };
+    });
+  }).catch(function(){$("msg").textContent="网络异常"});
+}
+$("exitAdm").onclick=function(){ PW=""; location.href="/bm/"; };
+function api(a,body,cb){
+  fetch("/bm/admin/api/"+a,{method:"POST",headers:{"Content-Type":"application/json","X-Pw":PW},body:JSON.stringify(body)})
+  .then(function(r){return r.json()}).then(function(d){if(!d.ok)alert(d.err||"操作失败");cb(d)}).catch(function(){alert("网络异常")});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>活动首页 · 欢乐工具站</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231B4A7A'/%3E%3Ctext x='32' y='44' font-size='30' text-anchor='middle' fill='%23fff' font-family='serif' font-weight='bold'%3E欢%3C/text%3E%3C/svg%3E">
+<style>
+:root{--page:#E9EFF7;--card:#fff;--soft:#EEF3F8;--line:#D0D8E4;--navy:#1B4A7A;--blue:#0F6CBD;--ink:#111418;--sub:#6B7280;--ok:#2E7D32;--bad:#C0392B}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--page);min-height:100vh;color:var(--ink);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:0 18px}
+.topbar{position:sticky;top:0;z-index:9;background:#E9EFF7;backdrop-filter:blur(8px)}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;height:52px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:15.5px;color:var(--navy);letter-spacing:1.5px;text-decoration:none}
+.brand .lamp{width:9px;height:9px;border-radius:50%;background:#E34B4B;box-shadow:0 0 10px 2px rgba(227,75,75,.7);flex:none}
+.topbar a{color:var(--sub);font-size:14px;text-decoration:none}
+.hero{padding:26px 0 6px;text-align:center}
+.hero h1{font-size:22px;color:var(--navy);line-height:1.4}
+.meta{color:var(--sub);font-size:13.5px;line-height:1.8;margin-top:8px}
+.meta b{color:var(--ink)}
+.card{background:var(--card);border-radius:14px;padding:18px;margin:14px 0;box-shadow:0 1px 4px rgba(27,74,122,.08)}
+.card h3{font-size:15px;color:var(--navy);margin-bottom:10px}
+.desc{font-size:14px;line-height:1.9;color:var(--ink);white-space:pre-wrap;word-break:break-word}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.kv:last-child{border:none}
+.kv span{color:var(--sub);flex:none}
+.kv b{color:var(--ink);text-align:right;word-break:break-all}
+.btns{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.btns a{display:block;text-align:center;padding:13px;border-radius:12px;font-size:15.5px;font-weight:700;text-decoration:none;font-family:inherit}
+.b-reg{background:var(--navy);color:#fff}
+.b-reg.off{background:#9AA7B8;pointer-events:none}
+.b-chk{background:var(--card);color:var(--navy);border:1.5px solid var(--navy)}
+.b-adm{background:transparent;color:var(--sub);font-size:13.5px;padding:8px;font-weight:500}
+.gone{color:var(--bad);font-size:13px;text-align:center;padding:6px 0}
+.foot{text-align:center;color:var(--sub);font-size:12px;padding:26px 0 30px}
+.loading{text-align:center;color:var(--sub);padding:60px 0;font-size:14px}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap"><a class="brand" href="/bm/"><span class="lamp"></span>欢乐工具站</a><a id="admLink" href="/bm/">在线报名签到系统</a></div></div>
+<div class="wrap" id="body">
+<div class="loading">正在加载活动信息…</div>
+</div>
+<div class="foot">在线报名签到 · 由 <a href="/" style="color:var(--blue);text-decoration:none">欢乐工具站</a> 提供技术支持</div>
+<script>
+var SLUG = location.pathname.split("/")[2] || "";
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+fetch("/bm/api/config/" + encodeURIComponent(SLUG)).then(function(r){return r.json()}).then(function(d){
+  document.title = d.name + " · 活动首页";
+  var meta = [];
+  if (d.org) meta.push("<b>" + esc(d.org) + "</b> 主办");
+  meta.push("已报名 <b>" + d.regCount + "</b>" + (d.cap ? " / " + d.cap + " 人" : " 人"));
+  var left = Math.ceil((d.expires - Date.now()) / 864e5);
+  meta.push(left <= 0 ? '<span style="color:var(--bad)">已到期</span>' : "剩 <b>" + left + "</b> 天");
+  if (d.regEnd) {
+    var re = new Date(d.regEnd);
+    var reStr = re.toLocaleDateString("zh-CN") + " " + re.toLocaleTimeString("zh-CN", {hour: "2-digit", minute: "2-digit"});
+    var reGone = Date.now() > d.regEnd;
+    meta.push("报名截止：<b>" + reStr + "</b>" + (reGone ? ' <span style="color:var(--bad)">(已截止)</span>' : ""));
+  }
+  var regOff = d.bmOpen === false || (d.cap && d.regCount >= d.cap) || (d.regEnd && Date.now() > d.regEnd);
+  var regTip = d.bmOpen === false ? "报名已关闭" : (d.cap && d.regCount >= d.cap ? "名额已满" : (d.regEnd && Date.now() > d.regEnd ? "已过截止时间" : ""));
+  var contact = "";
+  if (d.contact && (d.contact.name || d.contact.phone)) {
+    contact = '<div class="card"><h3>📞 活动负责人</h3><div class="kv"><span>负责人</span><b>' + esc(d.contact.name || "-") + "</b></div><div class=\"kv\"><span>联系电话</span><b>" + esc(d.contact.phone || "-") + "</b></div></div>";
+  }
+  var descCard = d.desc ? '<div class="card"><h3>📋 活动说明</h3><div class="desc">' + esc(d.desc) + "</div></div>" : "";
+  document.getElementById("body").innerHTML =
+    '<div class="hero"><h1>' + esc(d.name) + "</h1><div class=meta>" + meta.join(" · ") + "</div></div>"
+    + '<div class="btns"><a class="b-reg' + (regOff ? " off" : "") + '" href="/bm/' + SLUG + '/register/">' + (regOff ? "🚪 " + regTip + "，无法报名" : "📝 去报名") + "</a>"
+    + '<a class="b-chk" href="/bm/' + SLUG + '/checkin">✅ 去签到</a></div>'
+    + descCard + contact
+    + '<div class="btns" style="margin-top:0"><a class="b-chk" style="background:#FFF7E6;border-color:#C9962B;color:#8A6414;font-weight:700" href="/bm/' + SLUG + '/qr/reg" target="_blank">🖥 报名二维码大屏</a><a class="b-chk" style="background:#FFF7E6;border-color:#C9962B;color:#8A6414;font-weight:700" href="/bm/' + SLUG + '/qr/chk" target="_blank">🖥 签到二维码大屏</a></div>'
+    + '<div class="btns" style="margin-top:2px"><a class="b-adm" href="/bm/' + SLUG + '/admin/">🔐 后台管理（凭管理密码进入）</a></div>';
+  
+}).catch(function(){
+  document.getElementById("body").innerHTML = '<div class="loading">活动信息加载失败，请稍后刷新重试</div>';
+});
+</script>
+</body>
+</html>
